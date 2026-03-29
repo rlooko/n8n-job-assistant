@@ -143,7 +143,7 @@ Discord에서 /이력서 + 파일 업로드 (PDF/Excel/텍스트)
 ---
 
 ## 📁 폴더 구조
-
+```
 n8n-automation-projects/
 ├── README.md
 ├── .gitignore
@@ -154,7 +154,7 @@ n8n-automation-projects/
 │ └── resume-analysis-discord.json ← 이력서 분석봇
 ├── docs/
 └── screenshots/
-
+```
 
 ---
 
