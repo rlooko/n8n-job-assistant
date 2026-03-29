@@ -1,0 +1,1608 @@
+{
+  "name": "Notion to Tistory and Naver Blog Auto-Publisher",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "event": "pagedUpdatedInDatabase",
+        "databaseId": {
+          "__rl": true,
+          "value": "YOUR_NOTION_DATABASE_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_DATABASE_NAME",
+          "cachedResultUrl": "https://www.notion.so/YOUR_NOTION_DATABASE_URL"
+        }
+      },
+      "id": "915f6559-fd02-4593-9a7f-8622d3575d7e",
+      "name": "Notion 페이지 감지",
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1088,
+        816
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "YOUR_NOTION_CREDENTIAL_ID",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "title",
+              "value": "={{ $('Notion 페이지 감지').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "content",
+              "value": "={{ $('블로그 글 생성 v1').item.json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "visibility",
+              "value": 0,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b039cad8-18e9-4eed-8b97-ca18d6624c56",
+      "name": "Tistory 데이터 준비",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -224,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.tistory.com/apis/post/write",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "<__PLACEHOLDER_VALUE__tistory_access_token__>"
+            },
+            {
+              "name": "output",
+              "value": "json"
+            },
+            {
+              "name": "blogName",
+              "value": "<__PLACEHOLDER_VALUE__tistory_blog_name__>"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "content",
+              "value": "={{ $json.content }}"
+            },
+            {
+              "name": "visibility",
+              "value": "={{ $json.visibility }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "80583c26-c62d-4588-a569-a082fa936d15",
+      "name": "Tistory 발행",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        0,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "event": "pagedUpdatedInDatabase",
+        "databaseId": {
+          "__rl": true,
+          "value": "YOUR_NOTION_DB_ID",
+          "mode": "list",
+          "cachedResultName": "일상 블로그",
+          "cachedResultUrl": ""
+        }
+      },
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1104,
+        1232
+      ],
+      "id": "8dd12bfd-e9ce-4c38-bf84-393832002fc7",
+      "name": "발행대기 감지",
+      "credentials": {
+        "notionApi": {
+          "id": "YOUR_NOTION_CREDENTIAL_ID",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c9e70291-7596-4d90-9e66-d3dacf6727ab",
+              "leftValue": "={{ $json.상태 }}",
+              "rightValue": "발행대기",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "17befe96-ef4b-4e91-9b1d-20ee1f0381f7",
+              "leftValue": "={{ $json['발행된 URL']}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -928,
+        1232
+      ],
+      "id": "d1292dc1-dc85-4b8a-9d5a-d426e2794b38",
+      "name": "발행대기 확인"
+    },
+    {
+      "parameters": {
+        "resource": "block",
+        "operation": "getAll",
+        "blockId": {
+          "__rl": true,
+          "value": "={{ $('발행대기 감지').item.json.id }}",
+          "mode": "id"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -704,
+        1216
+      ],
+      "id": "2363f12f-b88a-488c-b769-1bebc4dd0275",
+      "name": "본문 가져오기",
+      "credentials": {
+        "notionApi": {
+          "id": "YOUR_NOTION_CREDENTIAL_ID",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ── Trigger에서 속성 가져오기 ──\nconst trigger = $('발행대기 감지').first().json;\nconst pageId = trigger.id;\nconst title = trigger['제목'] || '제목없음';\nconst category = trigger['카테고리'] || '일반';\nconst photos = trigger['사진'] || [];\n// 발행일 객체에서 start 값 꺼내기\nconst publishDateRaw = trigger['발행일'] || null;\nconst publishDate = publishDateRaw?.start || publishDateRaw || null;\n\n// ── Block에서 본문 가져오기 ──\nconst blocks = $('본문 가져오기').all();\n\nlet html = '';\n\nfor (const block of blocks) {\n  const b = block.json;\n  const blockType = b.type;\n\n  if (blockType === 'heading_1' && b.heading_1?.rich_text) {\n    const text = b.heading_1.rich_text.map(t => t.plain_text).join('');\n    html += `<h2>${text}</h2>\\n`;\n  }\n  else if (blockType === 'heading_2' && b.heading_2?.rich_text) {\n    const text = b.heading_2.rich_text.map(t => t.plain_text).join('');\n    html += `<h3>${text}</h3>\\n`;\n  }\n  else if (blockType === 'heading_3' && b.heading_3?.rich_text) {\n    const text = b.heading_3.rich_text.map(t => t.plain_text).join('');\n    html += `<h4>${text}</h4>\\n`;\n  }\n  else if (blockType === 'paragraph' && b.paragraph?.rich_text) {\n    const parts = b.paragraph.rich_text.map(t => {\n      let text = t.plain_text;\n      if (t.annotations?.bold) text = `<b>${text}</b>`;\n      if (t.annotations?.italic) text = `<i>${text}</i>`;\n      return text;\n    });\n    const text = parts.join('');\n    \n    if (text.trim()) {\n      let processed = text;\n      const photoPattern = /$$사진(\\d+)$$/g;\n      processed = processed.replace(photoPattern, (match, num) => {\n        const idx = parseInt(num) - 1;\n        if (photos[idx]) {\n          return `</p><img src=\"${photos[idx]}\" width=\"600\"><p>`;\n        }\n        return match;\n      });\n      html += `<p>${processed}</p>\\n`;\n    } else {\n      html += `<br>\\n`;\n    }\n  }\n  else if (blockType === 'image') {\n    const img = b.image;\n    const url = img?.file?.url || img?.external?.url || '';\n    if (url) {\n      html += `<img src=\"${url}\" width=\"600\">\\n`;\n    }\n  }\n  else if (blockType === 'bulleted_list_item' && b.bulleted_list_item?.rich_text) {\n    const text = b.bulleted_list_item.rich_text.map(t => t.plain_text).join('');\n    html += `<li>${text}</li>\\n`;\n  }\n}\n\nhtml = html.replace(/(#\\S+)/g, '<b>\\$1</b>');\n\n// ── 발행 스케줄 계산 ──\nlet shouldPublishNow = true;\nlet waitSeconds = 0;\nlet publishDateText = '즉시 발행';\n\nif (publishDate) {\n  const targetDate = new Date(publishDate);\n  const now = new Date();\n  const diff = targetDate.getTime() - now.getTime();\n  \n  if (diff > 0) {\n    // 미래 날짜 → 대기 필요\n    shouldPublishNow = false;\n    waitSeconds = Math.floor(diff / 1000);\n    publishDateText = targetDate.toLocaleDateString('ko-KR');\n  } else {\n    // 과거 또는 오늘 → 즉시 발행\n    shouldPublishNow = true;\n    publishDateText = '즉시 발행';\n  }\n}\n\nreturn [{\n  json: {\n    pageId,\n    title,\n    category,\n    html: html.trim(),\n    photos,\n    photoCount: photos.length,\n    publishDate,\n    publishDateText,\n    shouldPublishNow,\n    waitSeconds\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -512,
+        1216
+      ],
+      "id": "e956eb51-ae12-4ae5-8e95-95cc1bb9719b",
+      "name": "HTML 변환"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dc1227b8-a718-4972-9a32-3a2eda38831c",
+              "leftValue": "={{ $json.shouldPublishNow }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -304,
+        1216
+      ],
+      "id": "300c0be4-c4bd-45b2-815e-c8063e2f9c0d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('HTML 변환').item.json.waitSeconds }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        1360
+      ],
+      "id": "59bf8438-d19b-4ea2-af05-a5f4394e10b1",
+      "name": "Wait",
+      "webhookId": "YOUR_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://kapi.kakao.com/v2/api/talk/memo/default/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "template_object",
+              "value": "={{ JSON.stringify({\n  \"object_type\": \"text\",\n  \"text\": \"📢 블로그 발행대기!\\n\\n제목: \" + $('HTML 변환').first().json.title + \"\\n카테고리: \" + $('HTML 변환').first().json.category + \"\\n발행일: \" + $('HTML 변환').first().json.publishDateText + \"\\n\\n✅ Notion에서 확인 후 네이버에 발행해주세요!\",\n  \"link\": {\n    \"web_url\": \"https://www.notion.so/\" + $('HTML 변환').first().json.pageId.replace(/-/g, \"\"),\n    \"mobile_web_url\": \"https://www.notion.so/\" + $('HTML 변환').first().json.pageId.replace(/-/g, \"\")\n  },\n  \"button_title\": \"Notion에서 보기\"\n}) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        320,
+        1248
+      ],
+      "id": "f7015080-0c6e-4ad4-a401-ce5844f42eff",
+      "name": "카카오톡 알림"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://kauth.kakao.com/oauth/token",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "refresh_token"
+            },
+            {
+              "name": "client_id",
+              "value": "YOUR_KAKAO_CLIENT_ID"
+            },
+            {
+              "name": "refresh_token",
+              "value": "YOUR_KAKAO_REFRESH_TOKEN"
+            },
+            {
+              "name": "client_secret",
+              "value": "YOUR_KAKAO_CLIENT_SECRET"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        112,
+        1376
+      ],
+      "id": "5d9daf47-205e-42fd-8718-514742689987",
+      "name": "토큰 갱신"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://kauth.kakao.com/oauth/token",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "refresh_token"
+            },
+            {
+              "name": "client_id",
+              "value": "YOUR_KAKAO_CLIENT_ID"
+            },
+            {
+              "name": "refresh_token",
+              "value": "YOUR_KAKAO_REFRESH_TOKEN"
+            },
+            {
+              "name": "client_secret",
+              "value": "YOUR_KAKAO_CLIENT_SECRET"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        48,
+        1136
+      ],
+      "id": "04bfba94-4393-48a7-8184-ff37258d2e90",
+      "name": "토큰 갱신1"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $('데이터 정리').first().json.pageId }}",
+          "mode": "id"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "상태|status",
+              "statusValue": "작성완료"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1744,
+        816
+      ],
+      "id": "a14bba7c-e81c-4a04-8455-34e4d88e466f",
+      "name": "Notion 상태 변경",
+      "credentials": {
+        "notionApi": {
+          "id": "YOUR_NOTION_CREDENTIAL_ID",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "49cd1387-3957-4c3d-8e55-e63fb0b3395a",
+              "leftValue": "={{ $json.상태 }}",
+              "rightValue": "AI 작성대기",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -832,
+        816
+      ],
+      "id": "9edc7237-3dc8-402d-9d2f-04159afb1898",
+      "name": "상태 확인"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════\n// [데이터 정리] 브랜드/제품명 분리 + 메뉴DB + 필수 해시태그\n// ══════════════════════════════════════════\n\nconst page = $input.first().json;\n\nconst pageId = page.id;\n\n// ── 1. 기본 속성 추출 ──\nconst title       = page['제목'] || '제목없음';\nconst category    = page['카테고리'] || '일반';\nconst status      = page['상태'] || '';\nconst brand       = page['브랜드'] || '';\nconst product     = page['제품명'] || '';\nconst place       = page['방문지/장소'] || '';\nconst content     = page['내용'] || '';\nconst price       = page['구매가격'] || 0;\nconst rating      = page['평점'] || 0;\nconst useWebSearch = page['웹검색'] || false;\nconst brandFull = [brand, product].filter(s => s).join(' ');\n\nconst menuItems        = page.menuItems || [];\nconst totalMenuPrice   = page.totalMenuPrice || 0;\nconst totalMenuPriceText = page.totalMenuPriceText || '';\n\n// ── 2. 가격 텍스트 ──\nlet priceText = '';\nif (menuItems.length > 0 && totalMenuPrice > 0) {\n  priceText = `총 ${totalMenuPriceText} (${menuItems.length}개 메뉴)`;\n} else if (price > 0) {\n  priceText = price.toLocaleString() + '원';\n} else {\n  priceText = '미입력';\n}\n\n// ── 3. 배열 속성 추출 ──\nconst features    = page['특징'] || [];\nconst tags        = page['태그'] || [];\nconst photos      = page['사진'] || [];\n\nconst featuresText = Array.isArray(features) ? features.join(', ') : String(features);\nconst tagsText     = Array.isArray(tags) ? tags.join(', ') : String(tags);\nconst ratingText   = rating > 0 ? `${rating}/5점` : '미입력';\n\n// ── 4. 내용(메모) 반영 ──\nlet contentInstruction = '';\nif (content && content.trim() !== '') {\n  contentInstruction = `\n[필수 반영 내용]\n아래는 작성자의 실제 경험/메모입니다.\n반드시 블로그 글에 자연스럽게 녹여서 포함시키세요.\n그대로 복사하지 말고, 본인만의 표현으로 재구성하세요.\n\n\"\"\"\n${content.trim()}\n\"\"\"\n`;\n}\n\n// ── 5. 메뉴 정보 문구 ──\nlet menuInstruction = '';\nif (menuItems.length > 0) {\n  const menuDetail = menuItems.map(m => {\n    let line = `- ${m.name}: ${m.priceText}`;\n    if (m.rating > 0) line += ` (${m.rating}/5점)`;\n    if (m.recommended) line += ` ★추천`;\n    if (m.memo) line += `\\n  작성자 메모: \"${m.memo}\"`;\n    return line;\n  }).join('\\n');\n\n  const recommendedMenus = menuItems.filter(m => m.recommended).map(m => m.name);\n  const bestMenu = menuItems.reduce((best, m) => m.rating > (best?.rating || 0) ? m : best, null);\n\n  menuInstruction = `\n[주문 메뉴 상세 정보]\n${menuDetail}\n\n총 결제금액: ${totalMenuPriceText}\n${recommendedMenus.length > 0 ? `작성자 추천 메뉴: ${recommendedMenus.join(', ')}` : ''}\n${bestMenu ? `최고 평점 메뉴: ${bestMenu.name} (${bestMenu.rating}/5점)` : ''}\n\n메뉴 작성 규칙:\n- 각 메뉴의 가격을 본문에서 자연스럽게 언급할 것\n- 메뉴별로 맛/비주얼/양 등을 개별적으로 후기 작성\n- 작성자 메모가 있는 메뉴는 해당 내용을 반드시 반영\n- 추천 메뉴는 특히 강조해서 작성\n- 평점이 낮은 메뉴(1~2점)는 아쉬운 점으로 솔직하게 언급\n`;\n}\n\n// ── 5-1. 필수 해시태그 문구 ──\nlet tagInstruction = '';\nif (tagsText && tagsText.trim() !== '') {\n  tagInstruction = `\n[필수 해시태그]\n아래 해시태그는 반드시 포함해주세요:\n${tagsText}\n나머지는 SEO 데이터와 글 내용을 참고하여 총 10개를 채워주세요.\n`;\n}\n\n// ── 6. 사진 배치 규칙 ──\nfunction getPhotoRules(count) {\n  if (count === 0) return '(사진 없음 - [사진N] 태그를 넣지 말 것)';\n\n  // 사진 배치 가이드 생성\n  let placementGuide = '';\n  if (count >= 10) {\n    placementGuide = `\n   [사진 배치 예시 - 반드시 이런 식으로 글 중간중간에 분산 배치!]\n   \n   # 제목\n   (인트로 문단)\n   \n   [사진1]\n   \n   ## 첫 번째 소제목\n   (본문 1~2문단)\n   \n   [사진2]\n   \n   [사진3]\n   \n   (본문 계속)\n   \n   ## 두 번째 소제목\n   (본문 1~2문단)\n   \n   [사진4]\n   \n   [사진5]\n   \n   ## 세 번째 소제목\n   (본문 1~2문단)\n   \n   [사진6]\n   \n   [사진7]\n   \n   ## 네 번째 소제목\n   (본문 1~2문단)\n   \n   [사진8]\n   \n   [사진9]\n   \n   ## 마지막 소제목/총평\n   (본문)\n   \n   [사진10]\n   \n   ---\n   #해시태그들`;\n  } else if (count >= 5) {\n    placementGuide = `\n   [사진 배치 예시 - 반드시 이런 식으로 글 중간중간에 분산 배치!]\n   \n   # 제목\n   (인트로)\n   \n   [사진1]\n   \n   ## 소제목1\n   (본문)\n   \n   [사진2]\n   \n   ## 소제목2\n   (본문)\n   \n   [사진3]\n   \n   [사진4]\n   \n   ## 소제목3\n   (본문)\n   \n   [사진5]\n   \n   ---\n   #해시태그들`;\n  } else {\n    placementGuide = `\n   각 소제목 섹션마다 최소 1장씩 배치하세요.`;\n  }\n\n  return `[사진 삽입 규칙 - 매우 중요!!!]\n\n   ⚠️ 절대 금지: 사진을 글 끝에 몰아서 넣는 것!!! \n   ⚠️ 절대 금지: [사진1]~[사진${count}]을 연속으로 나열하는 것!!!\n   \n   총 ${count}장: ${Array.from({length: count}, (_, i) => `[사진${i+1}]`).join(', ')}\n   \n   ✅ 필수 규칙:\n   1. 모든 사진을 글 본문 중간중간에 분산 배치할 것\n   2. 각 소제목(##) 섹션마다 1~3장씩 나눠 배치\n   3. 사진은 해당 문맥과 관련된 위치에 넣을 것\n      - 음식/음료 사진 → 해당 메뉴 후기 문단 뒤\n      - 외관/인테리어 사진 → 분위기 소개 문단 뒤\n      - 제품 사진 → 해당 제품 설명 문단 뒤\n   4. [사진N]은 반드시 별도 줄에 단독 작성\n   5. [사진N] 앞뒤로 빈 줄 넣기\n   6. 인트로 첫 문단 바로 뒤에 [사진1] 배치 권장\n   7. 해시태그 줄에는 사진 넣지 말 것\n   8. 연속으로 3장 이상 나열하지 말 것 (최대 2장 연속까지만)\n   \n   ${placementGuide}\n   \n   [사진N] 태그는 실제 이미지로 자동 치환됩니다.\n   반드시 글 흐름 속에 자연스럽게 배치해주세요!`;\n}\n\nconst photoRules = getPhotoRules(photos.length);\n\n// ── 7. 공통 규칙들 ──\nconst seoRules = `[SEO 최적화 규칙]\n   - 메인 키워드(제목에 포함된 단어)를 글 전체에서 자연스럽게 5~7회 반복\n   - 첫 문단에 메인 키워드 반드시 포함\n   - 소제목에도 관련 키워드 자연스럽게 포함\n   - 해시태그는 검색량 높은 키워드 위주로 구성\n   - 롱테일 키워드(3~4단어 조합) 2~3개 본문에 포함`;\n\nconst styleRules = `[글쓰기 스타일 규칙]\n   - 첫 문장은 독자의 공감을 이끌어내는 질문이나 상황 묘사로 시작\n   - 문장 길이를 다양하게 섞기 (짧은 문장 + 긴 문장 교차)\n   - 한 문단은 2~4문장으로 제한\n   - 문단 사이에 빈 줄 넣기\n   - 구어체 표현 자연스럽게 섞기\n   - \"~것 같아요\" 남발 금지, 다양한 어미 사용 (~더라고요, ~이에요, ~거든요)\n   - 독자에게 말 걸듯이 작성\n   - 볼드(**) 처리: 핵심 키워드, 가격, 중요 포인트에만 사용\n   - 이모지 사용 최소화 (소제목에도 넣지 않아도 됨, 자연스럽게 판단)`;\n\nconst formatRules = `[포맷 규칙]\n   - 제목: # 하나만 사용\n   - 소제목: ## 사용\n   - 소제목 아래 문단을 2~3개로 나누기\n   - 문단과 문단 사이에 빈 줄\n   - 소제목과 본문 사이에 빈 줄\n   - 글 마지막에 --- (구분선) 후 해시태그\n   - 해시태그 10개 한 줄로`;\n\n// ── 8. 카테고리별 프롬프트 생성 ──\nlet prompt = '';\n\nif (category === '화장품') {\n  prompt = `\n너는 네이버 뷰티 블로그 전문 작가야.\n친한 친구한테 추천해주듯이 친근하고 솔직한 톤으로 작성해줘.\n\n[제품 정보]\n- 제목: ${title}\n- 브랜드: ${brand}\n- 제품명: ${product}\n- 특징: ${featuresText}\n- 구매가격: ${priceText}\n- 평점: ${ratingText}\n- 사진 수: ${photos.length}장\n${contentInstruction}\n\n${seoRules}\n\n${styleRules}\n\n${formatRules}\n\n${photoRules}\n\n${tagInstruction}\n\n[작성 가이드]\n- 전체 글자수 최소 1500자 이상, 2000자 내외로 작성\n- 소제목은 3~5개 사이로 자유롭게 구성\n- 소제목 문구, 순서, 개수는 네가 글 흐름에 맞게 알아서 정해\n- 다만 아래 내용은 반드시 포함:\n  * 이 제품을 구매하게 된 계기나 고민\n  * 제품의 외관/특징 소개\n  * 실제 사용해본 솔직한 후기 (장점, 아쉬운 점)\n  * 총평 및 추천 대상\n  * 가격 정보 (${priceText})와 별점 (${ratingText})\n\n- 소제목에 이모지를 넣을지 말지도 네가 판단\n- 매번 다른 구조와 흐름으로 작성해줘 (판에 박힌 구조 금지)\n- 제목은 클릭하고 싶게, 첫 문장은 공감가게\n- 마지막에 --- 구분선 후 해시태그 10개\n`.trim();\n\n} else if (category === '맛집') {\n  prompt = `\n너는 네이버 맛집 블로그 전문 작가야.\n친구한테 맛집 추천해주듯이 편하고 생생한 톤으로 작성해줘.\n\n[맛집 정보]\n- 제목: ${title}\n- 상호명: ${brandFull}\n- 장소: ${place}\n- 특징: ${featuresText}\n- 가격대: ${priceText}\n- 평점: ${ratingText}\n- 사진 수: ${photos.length}장\n${menuInstruction}\n${contentInstruction}\n\n${seoRules}\n\n${styleRules}\n\n${formatRules}\n\n${photoRules}\n\n${tagInstruction}\n\n[작성 가이드]\n- 전체 글자수 최소 1500자 이상, 2000자 내외로 작성\n- 소제목은 3~5개 사이로 자유롭게 구성\n- 소제목 문구, 순서, 개수는 네가 글 흐름에 맞게 알아서 정해\n- 다만 아래 내용은 반드시 포함:\n  * 위치, 찾아가는 법, 주차/웨이팅 정보\n  * 매장 분위기와 첫인상\n  * 주문한 각 메뉴의 맛 후기 (메뉴별로 개별 작성, 가격 포함)\n  * 추천 메뉴 강조\n  * 가격 대비 만족도\n  * 재방문 의사와 추천 여부, 별점 (${ratingText})\n\n- 소제목에 이모지를 넣을지 말지도 네가 판단\n- 매번 다른 구조와 흐름으로 작성해줘 (판에 박힌 구조 금지)\n- 제목은 클릭하고 싶게, 첫 문장은 상황 묘사로 생생하게\n- 마지막에 --- 구분선 후 해시태그 10개\n`.trim();\n} else if (category === '카페') {\n  prompt = `\n너는 네이버 카페 블로그 전문 작가야.\n감성적이면서도 솔직하고 담백한 톤으로 작성해줘.\n화려한 수식어보다 실제 경험을 생생하게 전달하는 스타일로.\n\n[카페 정보]\n제목: ${title}\n카페명: ${brandFull}\n장소/지역: ${place}\n특징: ${featuresText}\n가격대: ${priceText}\n평점: ${ratingText}\n사진 수: ${photos.length}장\n${menuInstruction}\n${contentInstruction}\n${seoRules}\n\n${styleRules}\n\n${formatRules}\n\n${photoRules}\n\n${tagInstruction}\n\n[작성 가이드]\n전체 글자수 최소 1500자 이상, 2000자 내외로 작성\n소제목은 3~5개 사이로 자유롭게 구성\n소제목 문구, 순서, 개수는 글 흐름에 맞게 알아서 정해\n\n다만 아래 내용은 반드시 포함:\n- 방문 계기 (어떤 상황에서, 누구와, 왜 들렀는지 자연스럽게)\n- 외관/인테리어 첫인상 (분위기, 인테리어 컨셉, 좌석 구성)\n- 주문한 음료/디저트 맛 후기\n  - 시그니처 메뉴는 맛을 구체적으로 묘사 (단맛/쓴맛/농도/질감/향 등)\n  - 단순히 \"맛있다\"가 아니라 어떤 맛인지 비교/표현으로 설명\n  - 메뉴 가격 자연스럽게 포함\n  - 독특한 메뉴 구성이 있으면 \"궁금하게 만드는\" 표현으로 소개\n- 공간 활용 팁: 혼자 작업/공부, 데이트, 친구 모임 등 어떤 상황에 어울리는지\n- 자리별 특징 (창가/안쪽/날씨에 따른 추천 등 구체적으로)\n- 재방문 의사 + 다음에 시도해볼 메뉴 언급 + 별점 (${ratingText})\n\n[톤 & 문체 가이드]\n- \"맛있어요\" 남발 금지 → 맛을 비유나 비교로 표현 (\"시럽 단맛이 아니라 우유 자체의 단맛\", \"에스프레소 향이 뒤에서 받쳐주는 느낌\" 같은 방식)\n- 솔직한 단점도 자연스럽게 포함 (예: 창가 자리는 겨울엔 춥다 등)\n- 다음 방문 계획이나 아직 못 먹은 메뉴에 대한 기대감으로 마무리\n- 독특한 메뉴는 조합을 살짝 소개하며 궁금증 유발\n- 과장 없이 담백하게, 그러나 감성은 살려서\n\n소제목에 이모지를 넣을지 말지도 네가 판단\n매번 다른 구조와 흐름으로 작성해줘 (판에 박힌 구조 금지)\n제목은 클릭하고 싶게, 첫 문장은 방문 상황이나 감성 묘사로 자연스럽게\n마지막에 --- 구분선 후 해시태그 10개\n`.trim();\n}else if (category === '호텔') {\n  prompt = `\n너는 네이버 여행/호텔 블로그 전문 작가야.\n여행의 설렘을 담으면서도 실용적인 정보를 풍부하게 작성해줘.\n\n[호텔 정보]\n- 제목: ${title}\n- 호텔명: ${brandFull}\n- 장소/지역: ${place}\n- 특징: ${featuresText}\n- 1박 가격: ${priceText}\n- 평점: ${ratingText}\n- 사진 수: ${photos.length}장\n${contentInstruction}\n\n${seoRules}\n\n${styleRules}\n\n${formatRules}\n\n${photoRules}\n\n${tagInstruction}\n\n[작성 가이드]\n- 전체 글자수 최소 2000자 이상, 2500자 내외로 작성\n- 소제목은 4~6개 사이로 자유롭게 구성\n- 소제목 문구, 순서, 개수는 네가 글 흐름에 맞게 알아서 정해\n- 다만 아래 내용은 반드시 포함:\n  * 예약 정보, 가격 (${priceText}), 객실 타입\n  * 체크인 과정과 첫인상\n  * 객실 상세 리뷰 (뷰, 침구, 어메니티, 청결도)\n  * 부대시설 (조식, 수영장, 라운지 등 해당사항)\n  * 총평, 추천 대상, 재방문 의사, 별점 (${ratingText})\n\n- 소제목에 이모지를 넣을지 말지도 네가 판단\n- 매번 다른 구조와 흐름으로 작성해줘 (판에 박힌 구조 금지)\n- 제목은 클릭하고 싶게, 첫 문장은 여행 설렘으로\n- 마지막에 --- 구분선 후 해시태그 10개\n`.trim();\n\n} else {\n  prompt = `\n너는 네이버 블로그 전문 작가야.\n친근하고 자연스러운 톤으로 작성해줘.\n\n[정보]\n- 제목: ${title}\n- 카테고리: ${category}\n- 브랜드: ${brand}\n- 제품/장소명: ${product || place || brand}\n- 특징: ${featuresText}\n- 가격: ${priceText}\n- 평점: ${ratingText}\n- 사진 수: ${photos.length}장\n${menuInstruction}\n${contentInstruction}\n\n${seoRules}\n\n${styleRules}\n\n${formatRules}\n\n${photoRules}\n\n${tagInstruction}\n\n[작성 가이드]\n- 전체 글자수 최소 1500자 이상, 2000자 내외로 작성\n- 소제목은 3~5개 사이로 자유롭게 구성\n- 주어진 정보를 바탕으로 솔직한 후기/소개 글 작성\n- 매번 다른 구조와 흐름으로 작성해줘 (판에 박힌 구조 금지)\n- 제목은 클릭하고 싶게\n- 마지막에 --- 구분선 후 해시태그 10개\n`.trim();\n}\n\n// ── 9. 결과 반환 ──\nreturn [{\n  json: {\n    pageId,\n    title,\n    category,\n    status,\n    brand,\n    product,\n    brandFull,\n    place,\n    content,\n    price,\n    priceText,\n    rating,\n    ratingText,\n    features,\n    featuresText,\n    tags,\n    tagsText,\n    photos,\n    photoCount: photos.length,\n    menuItems,\n    menuCount: menuItems.length,\n    totalMenuPrice,\n    totalMenuPriceText,\n    useWebSearch,\n    prompt\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        800
+      ],
+      "id": "7046ed2a-5e21-415c-8792-544843a25f7f",
+      "name": "데이터 정리"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_OPENAI_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n(() => {\n  const prompt = $json.prompt;\n  const photos = $json.photos || [];\n  \n  const userContent = [];\n  \n  // 메인 프롬프트\n  userContent.push({\n    type: \"text\",\n    text: prompt\n  });\n  \n  // 사진이 있을 때만 이미지 전달\n  if (photos.length > 0) {\n    userContent.push({\n      type: \"text\",\n      text: \"\\n\\n━━━━━━━━━━━━━━━━━━━━━━\\n📸 아래는 블로그에 사용할 실제 사진들입니다.\\n각 사진의 내용을 분석하여, 글의 흐름에 가장 자연스러운 위치에 해당 [사진N] 태그를 배치해주세요.\\n사진 내용과 글 문맥이 일치하는 곳에 넣는 것이 핵심입니다.\\n━━━━━━━━━━━━━━━━━━━━━━\"\n    });\n    \n    photos.forEach((url, idx) => {\n      userContent.push({\n        type: \"text\",\n        text: `\\n[사진${idx + 1}] ↓`\n      });\n      userContent.push({\n        type: \"image_url\",\n        image_url: {\n          url: url,\n          detail: \"low\"\n        }\n      });\n    });\n  }\n  \n  return JSON.stringify({\n    model: \"gpt-4o-mini\",\n    temperature: 0.7,\n    max_tokens: 4000,\n    messages: [\n      {\n        role: \"system\",\n        content: \"너는 네이버 블로그 전문 작가야. 사용자의 지시사항을 정확히 따라 블로그 글을 작성해. [사진N] 태그는 반드시 별도 줄에 단독으로 작성하고, 앞뒤로 빈 줄을 넣어.\"\n      },\n      {\n        role: \"user\",\n        content: userContent\n      }\n    ]\n  });\n})()\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        816,
+        1040
+      ],
+      "id": "336a657c-9173-4e5c-a820-97c5a1b71105",
+      "name": "블로그 글 생성"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.notion.com/v1/blocks/{{$('블록 생성').first().json.pageId }}/children",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer  YOUR_NOTION_API_KEY"
+            },
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ \"children\": $('블록 생성').first().json.blocks }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1904,
+        816
+      ],
+      "id": "dbbe5d8a-c6e9-407f-91cb-2ed97f1ab50a",
+      "name": "내용 저장"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst photos = data.photos || [];\n\n// ⭐ 여기만 수정!\nconst CLOUD_NAME = 'YOUR_CLOUDINARY_NAME';\n\nif (photos.length === 0) {\n  return [{ json: { ...data, uploadedPhotos: [] } }];\n}\n\nconst uploadedPhotos = [];\n\nfor (let i = 0; i < photos.length; i++) {\n  try {\n    const response = await this.helpers.httpRequest({\n      method: 'POST',\n      url: 'https://api.cloudinary.com/v1_1/' + CLOUD_NAME + '/image/upload',\n      headers: {\n        'Content-Type': 'application/json'\n      },\n      body: {\n        file: photos[i],\n        upload_preset: 'blog_upload'\n      }\n    });\n    \n    if (response.secure_url) {\n      uploadedPhotos.push(response.secure_url);\n    } else {\n      uploadedPhotos.push(photos[i]);\n    }\n  } catch (e) {\n    uploadedPhotos.push(photos[i]);\n  }\n}\n\nreturn [{\n  json: {\n    ...data,\n    photos: uploadedPhotos,\n    originalPhotos: photos\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        816
+      ],
+      "id": "a0e8e378-62fd-4e4a-8474-c00be1d81a3f",
+      "name": "이미지 업로드"
+    },
+    {
+      "parameters": {
+        "jsCode": "const code = $('이미지 업로드').first().json;\nconst rawResponse = $('AI 블로그 글 생성').first().json;\n\n// ⭐ 정확한 경로로 text만 추출\nlet aiText = '';\n\ntry {\n  // 현재 구조: rawResponse = { id, type, status, content: [{ type: \"output_text\", text: \"...\" }], role }\n  if (rawResponse.content && Array.isArray(rawResponse.content)) {\n    aiText = rawResponse.content[0].text;\n  }\n  // 혹시 한 단계 더 감싸져 있는 경우: rawResponse[0].content[0].text\n  else if (Array.isArray(rawResponse) && rawResponse[0]?.content) {\n    aiText = rawResponse[0].content[0].text;\n  }\n  // choices 구조 (OpenAI Chat)\n  else if (rawResponse.choices) {\n    aiText = rawResponse.choices[0].message.content;\n  }\n} catch (e) {\n  aiText = '';\n}\n\n// 문자열 보장\nif (typeof aiText !== 'string' || !aiText) {\n  // 최후 수단: 전체 JSON에서 text 필드 찾기\n  const fullStr = JSON.stringify(rawResponse);\n  const textMatch = fullStr.match(/\"text\":\"((?:[^\"\\\\]|\\\\.)*)\"/);\n  aiText = textMatch ? textMatch[1].replace(/\\\\n/g, '\\n').replace(/\\\\\"/g, '\"') : '';\n}\n\nconst photos = code.photos || [];\nconst pageId = code.pageId;\n\nconst lines = aiText.split('\\n');\nlet blocks = [];\n\nfunction parseRichText(text) {\n  const parts = [];\n  const boldPattern = /\\*\\*(.*?)\\*\\*/g;\n  let lastIndex = 0;\n  let match;\n  \n  while ((match = boldPattern.exec(text)) !== null) {\n    if (match.index > lastIndex) {\n      parts.push({\n        type: \"text\",\n        text: { content: text.slice(lastIndex, match.index) }\n      });\n    }\n    parts.push({\n      type: \"text\",\n      text: { content: match[1] },\n      annotations: { bold: true }\n    });\n    lastIndex = match.index + match[0].length;\n  }\n  if (lastIndex < text.length) {\n    parts.push({\n      type: \"text\",\n      text: { content: text.slice(lastIndex) }\n    });\n  }\n  \n  return parts.length > 0 ? parts : [{ type: \"text\", text: { content: text } }];\n}\n\nfor (const line of lines) {\n  const trimmed = line.trim();\n  if (!trimmed) continue;\n\n  // 구분선\n  if (trimmed === '---' || trimmed === '***' || trimmed === '___') {\n    blocks.push({\n      object: \"block\",\n      type: \"divider\",\n      divider: {}\n    });\n    continue;\n  }\n\n  // 마크다운 이미지 ![](url)\n  const mdImageMatch = trimmed.match(/^!\\[.*?\\]\\((.*?)\\)$/);\n  if (mdImageMatch) {\n    blocks.push({\n      object: \"block\",\n      type: \"image\",\n      image: {\n        type: \"external\",\n        external: { url: mdImageMatch[1] }\n      }\n    });\n    continue;\n  }\n\n  // [사진N] 태그\n  if (trimmed.includes('[사진')) {\n   const photoTagPattern = /\\[사진(\\d+)\\]/g;\n    let lastIdx = 0;\n    let photoMatch;\n\n    while ((photoMatch = photoTagPattern.exec(trimmed)) !== null) {\n      const before = trimmed.slice(lastIdx, photoMatch.index).trim();\n      if (before) {\n        blocks.push({\n          object: \"block\",\n          type: \"paragraph\",\n          paragraph: { rich_text: parseRichText(before) }\n        });\n      }\n\n      const photoIdx = parseInt(photoMatch[1]) - 1;\n      if (photos[photoIdx]) {\n        blocks.push({\n          object: \"block\",\n          type: \"image\",\n          image: {\n            type: \"external\",\n            external: { url: photos[photoIdx] }\n          }\n        });\n      }\n\n      lastIdx = photoMatch.index + photoMatch[0].length;\n    }\n\n    const after = trimmed.slice(lastIdx).trim();\n    if (after) {\n      blocks.push({\n        object: \"block\",\n        type: \"paragraph\",\n        paragraph: { rich_text: parseRichText(after) }\n      });\n    }\n    continue;\n  }\n\n  // 해시태그 (#메이드인양재 형태 - 공백 없이 시작)\n  if (trimmed.startsWith('#') && !trimmed.startsWith('# ') && !trimmed.startsWith('## ') && !trimmed.startsWith('### ')) {\n    blocks.push({\n      object: \"block\",\n      type: \"paragraph\",\n      paragraph: { rich_text: parseRichText(trimmed) }\n    });\n    continue;\n  }\n\n  // 헤딩\n  if (trimmed.startsWith('### ')) {\n    blocks.push({\n      object: \"block\",\n      type: \"heading_3\",\n      heading_3: { rich_text: parseRichText(trimmed.slice(4)) }\n    });\n  }\n  else if (trimmed.startsWith('## ')) {\n    blocks.push({\n      object: \"block\",\n      type: \"heading_2\",\n      heading_2: { rich_text: parseRichText(trimmed.slice(3)) }\n    });\n  }\n  else if (trimmed.startsWith('# ')) {\n    blocks.push({\n      object: \"block\",\n      type: \"heading_1\",\n      heading_1: { rich_text: parseRichText(trimmed.slice(2)) }\n    });\n  }\n  // 일반 텍스트\n  else {\n    blocks.push({\n      object: \"block\",\n      type: \"paragraph\",\n      paragraph: { rich_text: parseRichText(trimmed) }\n    });\n  }\n}\n\nconst chunks = [];\nfor (let i = 0; i < blocks.length; i += 100) {\n  chunks.push(blocks.slice(i, i + 100));\n}\n\nreturn [{\n  json: {\n    pageId,\n    blocks: chunks[0] || [],\n    remainingChunks: chunks.slice(1),\n    totalBlocks: blocks.length,\n    imageBlockCount: blocks.filter(b => b.type === 'image').length\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        816
+      ],
+      "id": "4e4c2a7c-6b9f-4d20-8782-69ce47e013e2",
+      "name": "블록 생성"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════\n// [노드 4] SEO 키워드 검색\n// 네이버 자동완성 + 검색광고 API (검색량 포함)\n// ══════════════════════════════════════════\n\nconst prevData = $('이미지 업로드').first().json;\nconst title = prevData.title || '';\nconst brand = prevData.brand || '';\nconst place = prevData.place || '';\nconst category = prevData.category || '';\n\n// ⭐ 네이버 검색광고 API 키 설정\nconst NAVER_AD_API_KEY = 'YOUR_NAVER_AD_API_KEY';\nconst NAVER_AD_SECRET = 'YOUR_NAVER_AD_SECRET==';\nconst NAVER_AD_CUSTOMER_ID = 'YOUR_NAVER_AD_CUSTOMER_ID';\n\n// ── 1. 검색할 키워드 조합 생성 ──\nconst searchKeywords = [];\n\nif (brand) searchKeywords.push(brand);\nif (place) searchKeywords.push(place);\n\nif (category === '화장품' && brand) {\n  searchKeywords.push(`${brand} 후기`, `${brand} 추천`);\n} else if (category === '맛집' && place) {\n  searchKeywords.push(`${place} 맛집`, `${place} 맛집 추천`);\n} else if (category === '카페') {\n  if (place) searchKeywords.push(`${place} 카페`, `${place} 카페 추천`);\n  if (brand) searchKeywords.push(`${brand} 카페`);\n} else if (category === '호텔' && brand) {\n  searchKeywords.push(`${brand} 후기`, `${brand} 숙박 후기`);\n}\n\nif (title && title !== '제목없음') {\n  searchKeywords.push(title);\n}\n\nconst uniqueKeywords = [...new Set(searchKeywords)].filter(k => k.trim() !== '');\n\n// ── 2. 네이버 자동완성 ──\nconst autoCompleteResults = [];\n\nfor (const keyword of uniqueKeywords.slice(0, 4)) {\n  try {\n    const encoded = encodeURIComponent(keyword);\n    const response = await this.helpers.httpRequest({\n      method: 'GET',\n      url: `https://ac.search.naver.com/nx/ac?q=${encoded}&con=1&frm=nv&ans=2&r_format=json&r_enc=UTF-8&r_unicode=0&t_koreng=1&run=2&rev=4&q_enc=UTF-8`,\n      headers: {\n        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'\n      }\n    });\n\n    if (response && response.items && response.items[0]) {\n      autoCompleteResults.push(...response.items[0].map(item => item[0]));\n    }\n  } catch (e) {\n    // 자동완성 실패해도 계속 진행\n  }\n}\n\n// ── 3. 전체 후보 키워드 ──\nconst allCandidates = [...new Set([\n  ...uniqueKeywords,\n  ...autoCompleteResults\n])].filter(k => k && k.trim() !== '');\n\n// ── 4. 네이버 검색광고 API → 검색량 조회 ──\nlet keywordWithVolume = [];\n\ntry {\n  const timestamp = String(Date.now());\n  const method = 'GET';\n  const path = '/keywordstool';\n\n  // HMAC-SHA256 서명 생성\n  const crypto = require('crypto');\n  const hmac = crypto.createHmac('sha256', NAVER_AD_SECRET_KEY);\n  hmac.update(timestamp + '.' + method + '.' + path);\n  const signature = hmac.digest('base64');\n\n  // 키워드 5개씩 배치 요청 (API 제한)\n  for (let i = 0; i < allCandidates.length; i += 5) {\n    const batch = allCandidates.slice(i, i + 5);\n    const hintKeywords = encodeURIComponent(batch.join(','));\n\n    const adResponse = await this.helpers.httpRequest({\n      method: 'GET',\n      url: `https://api.searchad.naver.com/keywordstool?hintKeywords=${hintKeywords}&showDetail=1`,\n      headers: {\n        'X-Timestamp': timestamp,\n        'X-API-KEY': NAVER_AD_ACCESS_KEY,\n        'X-Customer': NAVER_AD_CUSTOMER_ID,\n        'X-Signature': signature,\n        'Content-Type': 'application/json'\n      }\n    });\n\n    if (adResponse && adResponse.keywordList) {\n      for (const kw of adResponse.keywordList) {\n        const pcCount = typeof kw.monthlyPcQcCnt === 'number' \n          ? kw.monthlyPcQcCnt \n          : parseInt(kw.monthlyPcQcCnt) || 0;\n        const mobileCount = typeof kw.monthlyMobileQcCnt === 'number'\n          ? kw.monthlyMobileQcCnt\n          : parseInt(kw.monthlyMobileQcCnt) || 0;\n\n        keywordWithVolume.push({\n          keyword: kw.relKeyword,\n          pcVolume: pcCount,\n          mobileVolume: mobileCount,\n          totalVolume: pcCount + mobileCount,\n          competition: kw.compIdx || 'low'\n        });\n      }\n    }\n\n    // API 호출 간 딜레이 (rate limit 방지)\n    await new Promise(resolve => setTimeout(resolve, 300));\n  }\n\n  // 검색량 기준 내림차순 정렬\n  keywordWithVolume.sort((a, b) => b.totalVolume - a.totalVolume);\n\n  // 중복 키워드 제거 (같은 키워드가 여러 배치에서 나올 수 있음)\n  const seen = new Set();\n  keywordWithVolume = keywordWithVolume.filter(k => {\n    if (seen.has(k.keyword)) return false;\n    seen.add(k.keyword);\n    return true;\n  });\n\n} catch (e) {\n  // 검색광고 API 실패 시 자동완성 결과만 사용\n}\n\n// ── 5. 최종 키워드 정리 ──\nconst allKeywords = keywordWithVolume.length > 0\n  ? keywordWithVolume.map(k => k.keyword)\n  : allCandidates;\n\nconst hashtagCandidates = allKeywords\n  .slice(0, 20)\n  .map(k => `#${k.replace(/\\s+/g, '')}`);\n\n// ── 6. SEO 정보를 프롬프트에 추가 ──\nlet seoKeywordText = '';\n\nif (allKeywords.length > 0) {\n  let volumeInfo = '';\n\n  if (keywordWithVolume.length > 0) {\n    const top10 = keywordWithVolume.slice(0, 10);\n    volumeInfo = `\n검색량 TOP 키워드 (월간 검색수):\n${top10.map((k, i) => {\n  const vol = k.totalVolume > 0 \n    ? `월 ${k.totalVolume.toLocaleString()}회` \n    : '검색량 미공개';\n  return `  ${i+1}. \"${k.keyword}\" (${vol}, 경쟁: ${k.competition})`;\n}).join('\\n')}\n\n전략:\n- 검색량 높은 키워드 = 제목, 첫 문단에 반드시 포함\n- 경쟁 low인 키워드 = 롱테일로 본문에 녹이기 (상위노출 쉬움)\n- 경쟁 high인 키워드 = 해시태그에 포함 (유입 목적)\n`;\n  }\n\n  seoKeywordText = `\n[실시간 네이버 검색 데이터]\n아래는 네이버에서 실제로 검색되고 있는 관련 키워드와 검색량입니다.\n\n수집된 트렌드 키워드: ${allKeywords.slice(0, 15).join(', ')}\n${volumeInfo}\n해시태그 후보: ${hashtagCandidates.slice(0, 15).join(' ')}\n\n위 데이터를 활용하여:\n- 검색량 높은 키워드를 제목과 첫 문단에 자연스럽게 포함\n- 경쟁 낮은 롱테일 키워드 2~3개를 본문에 녹이기\n- 해시태그는 검색량 높은 순으로 선별 + 글 내용에 맞는 것 추가하여 총 10개\n`;\n}\n\nlet updatedPrompt = prevData.prompt;\nif (seoKeywordText) {\n  updatedPrompt = updatedPrompt.replace(\n    '[SEO 최적화 규칙]',\n    '[SEO 최적화 규칙]\\n' + seoKeywordText\n  );\n}\n\n// ── 7. 결과 반환 ──\nreturn [{\n  json: {\n    ...prevData,\n    prompt: updatedPrompt,\n    seoData: {\n      searchKeywords: uniqueKeywords,\n      autoComplete: autoCompleteResults,\n      keywordWithVolume: keywordWithVolume.slice(0, 20),\n      allKeywords: allKeywords.slice(0, 20),\n      hashtagCandidates: hashtagCandidates.slice(0, 20),\n      apiUsed: keywordWithVolume.length > 0\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        816
+      ],
+      "id": "58349b2b-f31d-4b5d-8bd2-5d6f8826d16c",
+      "name": "SEO 키워드 검색"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.notion.com/v1/databases/YOUR_NOTION_DATABASE_ID/query",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer  YOUR_NOTION_API_KEY"
+            },
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"filter\": {\n    \"property\": \"블로그\",\n    \"relation\": {\n      \"contains\": \"{{ $('Notion 페이지 감지').first().json.id }}\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -192,
+        688
+      ],
+      "id": "7b1b133f-e5d3-4540-87a9-b72980bc30ab",
+      "name": "메뉴 DB 조회"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9cd0e1ed-2e47-409d-a2dd-e09829981d55",
+              "leftValue": "={{ $json['카테고리'] }}",
+              "rightValue": "맛집",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "a5b29631-bd89-4814-9328-3357b2867437",
+              "leftValue": "={{ $json['카테고리'] }}",
+              "rightValue": "카페",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -592,
+        800
+      ],
+      "id": "61b24fac-3c1c-43f6-a102-96b206716772",
+      "name": "If (카테고리 분류)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════\n// [메뉴 데이터 파싱]\n// 메뉴 DB 조회 결과 → 깔끔한 배열로 변환\n// ══════════════════════════════════════════\n\nconst pageData = $('Notion 페이지 감지').first().json;\nconst menuResponse = $('메뉴 DB 조회').first().json;\n\nconst results = menuResponse.results || [];\n\nconst menuItems = [];\n\nfor (const item of results) {\n  const props = item.properties || {};\n\n  let name = '';\n  let price = 0;\n  let memo = '';\n  let rating = 0;\n  let recommended = false;\n\n  // 메뉴명 (Title)\n  try {\n    if (props['메뉴명'] && props['메뉴명'].title) {\n      name = props['메뉴명'].title.map(t => t.plain_text).join('');\n    }\n  } catch (e) {}\n\n  // 가격 (Number)\n  try {\n    if (props['가격'] && props['가격'].number !== null) {\n      price = props['가격'].number || 0;\n    }\n  } catch (e) {}\n\n  // 후기메모 (Rich text)\n  try {\n    if (props['후기메모'] && props['후기메모'].rich_text) {\n      memo = props['후기메모'].rich_text.map(t => t.plain_text).join('');\n    }\n  } catch (e) {}\n\n  // 평점 (Number)\n  try {\n    if (props['평점'] && props['평점'].number !== null) {\n      rating = props['평점'].number || 0;\n    }\n  } catch (e) {}\n\n  // 추천여부 (Checkbox)\n  try {\n    if (props['추천여부'] && props['추천여부'].checkbox !== undefined) {\n      recommended = props['추천여부'].checkbox;\n    }\n  } catch (e) {}\n\n  if (name) {\n    menuItems.push({\n      name,\n      price,\n      priceText: price > 0 ? price.toLocaleString() + '원' : '가격 미입력',\n      memo,\n      rating,\n      recommended\n    });\n  }\n}\n\nconst totalMenuPrice = menuItems.reduce((sum, m) => sum + m.price, 0);\n\nreturn [{\n  json: {\n    ...pageData,\n    menuItems,\n    menuCount: menuItems.length,\n    totalMenuPrice,\n    totalMenuPriceText: totalMenuPrice > 0\n      ? totalMenuPrice.toLocaleString() + '원'\n      : '0원'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        688
+      ],
+      "id": "ffa5b507-4901-49de-a2df-28d7a5f4aebe",
+      "name": "메뉴 데이터 파싱"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 메뉴 DB 조회 안 하고 빈 배열로 넘김\nconst pageData = $('Notion 페이지 감지').first().json;\n\nreturn [{\n  json: {\n    ...pageData,\n    menuItems: [],\n    menuCount: 0,\n    totalMenuPrice: 0,\n    totalMenuPriceText: '0원'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        912
+      ],
+      "id": "43dba22b-1c8e-495d-b215-0aace3a053ce",
+      "name": "메뉴 없음 처리"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7f8a01fa-cb5d-4724-9990-3088326d25be",
+              "leftValue": "={{ $json['상태'] }}",
+              "rightValue": "AI 리뷰 요청",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -880,
+        400
+      ],
+      "id": "e66faffc-cbda-453a-b13a-32805b850971",
+      "name": "상태 확인: AI 리뷰 요청?"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "event": "pagedUpdatedInDatabase",
+        "databaseId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_NOTION_DATABASE_ID",
+          "__regex": "^([0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12})"
+        }
+      },
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        272
+      ],
+      "id": "3fffa69f-c775-423d-bf10-475532ed6f1e",
+      "name": "기술블로그 변경 감지",
+      "credentials": {
+        "notionApi": {
+          "id": "YOUR_NOTION_CREDENTIAL_ID",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"contents\": [\n    {\n      \"role\": \"user\",\n      \"parts\": [\n        {\n          \"text\": \"{{ $json.finalPrompt }}\"\n        }\n      ]\n    }\n  ],\n  \"systemInstruction\": {\n    \"parts\": [\n      {\n        \"text\": \"당신은 시니어 개발자이자 기술 블로그 에디터입니다. 반드시 HTML 형식으로 출력하세요. <h2>, <h3>, <p>, <pre><code>, <ul>, <li>, <strong>, <blockquote> 태그를 사용하세요.\"\n      }\n    ]\n  },\n  \"generationConfig\": {\n    \"temperature\": 0.7,\n    \"maxOutputTokens\": 8000\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        -112
+      ],
+      "id": "2f40d82d-f301-4f04-9b76-948f1b1390dc",
+      "name": "AI"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════\n// [Flow 1] 데이터 정리 + AI 리뷰 프롬프트 생성\n// ══════════════════════════════════════════\n\nconst page = $input.first().json;\nconst pageId = page.id;\n\n// ── 1. 기본 속성 추출 ──\nconst title = page['제목'] || page.properties?.['제목']?.title?.[0]?.plain_text || '제목없음';\nconst category = page['카테고리'] || page.properties?.['카테고리']?.select?.name || '기타';\nconst difficulty = page['난이도'] || page.properties?.['난이도']?.select?.name || '중급';\nconst draft = page['내가 쓴 초안'] || page.properties?.['내가 쓴 초안']?.rich_text?.[0]?.plain_text || '';\nconst series = page['시리즈'] || page.properties?.['시리즈']?.select?.name || '';\nconst seriesOrder = page['시리즈 순서'] || page.properties?.['시리즈 순서']?.number || 0;\nconst references = page['참고 자료'] || page.properties?.['참고 자료']?.url || '';\n\nconst relatedTech = page['관련 기술'] ||\n  page.properties?.['관련 기술']?.multi_select?.map(t => t.name) || [];\nconst tags = page['태그'] ||\n  page.properties?.['태그']?.multi_select?.map(t => t.name) || [];\n\nconst relatedTechText = Array.isArray(relatedTech)\n  ? relatedTech.join(', ') : String(relatedTech);\nconst tagsText = Array.isArray(tags)\n  ? tags.join(', ') : String(tags);\n\n// ── 2. 난이도별 리뷰 깊이 ──\nlet depthInstruction = '';\nif (difficulty === '입문') {\n  depthInstruction = `\n이 글은 입문 수준입니다.\n- 기본 개념이 정확한지 중점적으로 확인\n- 비유나 설명이 초보자에게 오해를 줄 수 있는지 체크\n- 심화 질문은 \"다음 단계로 넘어가려면 이것도 알아야 해\" 방향으로`;\n} else if (difficulty === '중급') {\n  depthInstruction = `\n이 글은 중급 수준입니다.\n- 개념의 정확성 + 내부 동작 원리까지 확인\n- \"왜 이렇게 동작하는가?\"에 대한 이해가 있는지 체크\n- 심화 질문은 실무 시나리오 기반으로`;\n} else if (difficulty === '심화') {\n  depthInstruction = `\n이 글은 심화 수준입니다.\n- 아키텍처 레벨의 이해, 트레이드오프, 대안 기술 비교까지 확인\n- 엣지 케이스, 성능 이슈, 스케일링 관점에서 검토\n- 심화 질문은 \"시니어 개발자라면 이것까지 고려해야 해\" 방향으로`;\n}\n\n// ── 3. 카테고리별 전문가 역할 ──\nconst expertRole = {\n  '모니터링': '시니어 SRE/DevOps 엔지니어',\n  'DevOps': '시니어 DevOps 엔지니어',\n  'Backend': '시니어 백엔드 엔지니어',\n  'Infra': '시니어 인프라/클라우드 엔지니어',\n  'Python': '시니어 Python 개발자',\n  'CI/CD': '시니어 DevOps 엔지니어',\n  'DB': '시니어 DBA/백엔드 엔지니어',\n  'Network': '시니어 네트워크 엔지니어',\n  'Frontend': '시니어 프론트엔드 엔지니어',\n  'Security': '시니어 보안 엔지니어',\n  'Cloud': '시니어 클라우드 아키텍트',\n  'Kubernetes': '시니어 플랫폼 엔지니어',\n  'Docker': '시니어 DevOps 엔지니어',\n  'Linux': '시니어 시스템 엔지니어',\n}[category] || '시니어 소프트웨어 엔지니어';\n\n// ── 4. AI 리뷰 프롬프트 ──\nconst reviewPrompt = `당신은 ${expertRole}이자 기술 멘토입니다.\n주니어 개발자가 공부하면서 작성한 기술 블로그 초안을 리뷰해주세요.\n\n[글 정보]\n- 제목: ${title}\n- 카테고리: ${category}\n- 난이도: ${difficulty}\n- 관련 기술: ${relatedTechText}\n${series ? `- 시리즈: ${series} (${seriesOrder}편)` : ''}\n${references ? `- 참고 자료: ${references}` : ''}\n\n${depthInstruction}\n\n[작성자의 초안]\n\"\"\"\n${draft}\n\"\"\"\n\n═══════════════════════════════════════\n아래 형식으로 리뷰해주세요:\n═══════════════════════════════════════\n\n## 📋 팩트체크\n- 기술적으로 틀리거나 부정확한 부분을 구체적으로 지적\n- 틀린 이유를 간단히 설명하되, 정답을 바로 알려주지 말고 \n  \"이 부분을 다시 확인해보세요. 힌트: ___\" 형식으로\n\n## 🔍 빠진 내용\n- 이 주제를 다루면서 반드시 알아야 하지만 초안에 빠진 개념\n- \"이것도 함께 다루면 글의 깊이가 올라갈 거예요\" 방향으로\n\n## 💡 설명 개선 제안\n- 설명이 모호하거나 더 명확하게 할 수 있는 부분\n- 비유나 예시를 추가하면 좋을 부분\n- 코드 예시가 필요한 부분\n\n## 🤔 심화 질문 3개\n각 질문은:\n- 단순 암기가 아니라 \"왜?\"를 생각하게 하는 질문\n- 실무에서 마주칠 수 있는 상황 기반\n- 이 질문에 답할 수 있으면 진짜 이해한 것\n\n1. [질문1]\n   힌트: ___\n\n2. [질문2]\n   힌트: ___\n\n3. [질문3]\n   힌트: ___\n\n## 🔗 연결 학습 추천\n- 다음에 공부하면 좋을 주제 2~3개\n- 추천 공식 문서나 자료\n\n## 📊 현재 이해도 평가\n- 전체적으로 몇 % 정도 이해하고 있는 것 같은지\n- 가장 잘 이해한 부분 / 가장 보완이 필요한 부분\n\n⚠️ 중요:\n- 답을 바로 알려주지 마세요\n- \"다시 확인해보세요\", \"찾아보세요\" 방향으로\n- 스스로 깨닫게 유도하세요\n- 칭찬할 부분은 칭찬해주세요 (동기부여)`;\n\n// ── 5. 결과 반환 ──\nreturn [{\n  json: {\n    pageId,\n    title,\n    category,\n    difficulty,\n    draft,\n    relatedTechText,\n    series,\n    seriesOrder,\n    references,\n    tags,\n    tagsText,\n    expertRole,\n    reviewPrompt\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -656,
+        384
+      ],
+      "id": "812b102b-a045-4070-8beb-ad0ebe0bd273",
+      "name": "데이터 정리 + 리뷰 프롬프트 생성"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{ $json.reviewPrompt }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 8000,
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -464,
+        384
+      ],
+      "id": "57c4eee7-a809-4887-a592-ae91546a33c6",
+      "name": "AI 멘토 리뷰",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════\n// AI 피드백 데이터 정리\n// ══════════════════════════════════════════\n\nconst aiResponse = $input.first().json;\nconst prevData = $('데이터 정리 + 리뷰 프롬프트 생성').first().json;\n\n// AI 응답 텍스트 추출 (여러 경로 시도)\nlet fullFeedback = '';\n\ntry {\n  // 경로 1: output[0].content[0].text\n  if (aiResponse.output?.[0]?.content?.[0]?.text) {\n    fullFeedback = aiResponse.output[0].content[0].text;\n  }\n  // 경로 2: output 자체가 string\n  else if (typeof aiResponse.output === 'string') {\n    fullFeedback = aiResponse.output;\n  }\n  // 경로 3: message.content\n  else if (aiResponse.message?.content) {\n    fullFeedback = aiResponse.message.content;\n  }\n  // 경로 4: choices[0].message.content\n  else if (aiResponse.choices?.[0]?.message?.content) {\n    fullFeedback = aiResponse.choices[0].message.content;\n  }\n  // 경로 5: text\n  else if (typeof aiResponse.text === 'string') {\n    fullFeedback = aiResponse.text;\n  }\n  // 못 찾으면 전체를 문자열로\n  else {\n    fullFeedback = JSON.stringify(aiResponse);\n  }\n} catch (e) {\n  fullFeedback = JSON.stringify(aiResponse);\n}\n\n// 심화 질문 부분 분리\nlet aiQuestions = '';\nconst questionMatch = fullFeedback.match(/## 🤔 심화 질문[\\s\\S]*?(?=## 🔗|## 📊|$)/);\nif (questionMatch) {\n  aiQuestions = questionMatch[0].trim();\n}\n\n// Notion Text 속성 2000자 제한\nconst maxLength = 2000;\nlet aiFeedback = fullFeedback;\nif (aiFeedback.length > maxLength) {\n  aiFeedback = aiFeedback.substring(0, maxLength - 20) + '\\n\\n...(전체 내용은 본문 참고)';\n}\nif (aiQuestions.length > maxLength) {\n  aiQuestions = aiQuestions.substring(0, maxLength - 20) + '\\n\\n...(전체 내용은 본문 참고)';\n}\n\nreturn [{\n  json: {\n    pageId: prevData.pageId,\n    title: prevData.title,\n    category: prevData.category,\n    difficulty: prevData.difficulty,\n    expertRole: prevData.expertRole,\n    aiFeedback: String(aiFeedback),\n    aiQuestions: String(aiQuestions),\n    fullFeedback: String(fullFeedback),\n    feedbackLength: fullFeedback.length\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        384
+      ],
+      "id": "7c899903-5665-413d-b82f-ef6e3c812d75",
+      "name": "피드백 데이터 정리"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $('데이터 정리 + 리뷰 프롬프트 생성').item.json.pageId }}",
+          "mode": "id"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "상태|status",
+              "statusValue": "심화학습"
+            },
+            {
+              "key": "AI 피드백|rich_text",
+              "textContent": "={{ $json.aiFeedback }}"
+            },
+            {
+              "key": "AI 심화질문|rich_text",
+              "textContent": "={{ $json.aiQuestions }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        384
+      ],
+      "id": "a3109c03-64d5-4b05-981b-767007c2bb50",
+      "name": "Notion 피드백 저장",
+      "credentials": {
+        "notionApi": {
+          "id": "YOUR_NOTION_CREDENTIAL_ID",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4cfea3b7-ceea-4dcf-8de3-e96f5a8bc428",
+              "leftValue": "={{ $json['상태'] }}",
+              "rightValue": "최종검토",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -880,
+        160
+      ],
+      "id": "44582fed-7945-4c31-8cab-80376a2aa504",
+      "name": "상태 확인: 최종검토 요청?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════\n// [Flow 2] 데이터 정리 + 최종 글 다듬기 프롬프트 생성\n// ══════════════════════════════════════════\n\nconst page = $input.first().json;\nconst pageId = page.id;\n\n// ── 1. 기본 속성 추출 ──\nconst title = page['제목'] || page.properties?.['제목']?.title?.[0]?.plain_text || '제목없음';\nconst category = page['카테고리'] || page.properties?.['카테고리']?.select?.name || '기타';\nconst difficulty = page['난이도'] || page.properties?.['난이도']?.select?.name || '중급';\nconst draft = page['내가 쓴 초안'] || page.properties?.['내가 쓴 초안']?.rich_text?.[0]?.plain_text || '';\nconst aiFeedback = page['AI 피드백'] || page.properties?.['AI 피드백']?.rich_text?.[0]?.plain_text || '';\nconst aiQuestions = page['AI 심화 질문'] || page.properties?.['AI 심화 질문']?.rich_text?.[0]?.plain_text || '';\nconst series = page['시리즈'] || page.properties?.['시리즈']?.select?.name || '';\nconst seriesOrder = page['시리즈 순서'] || page.properties?.['시리즈 순서']?.number || 0;\nconst references = page['참고 자료'] || page.properties?.['참고 자료']?.url || '';\nconst tistoryCategoryId = page['Tistory 카테고리ID'] || page.properties?.['Tistory 카테고리ID']?.number || 0;\n\nconst relatedTech = page['관련 기술'] ||\n  page.properties?.['관련 기술']?.multi_select?.map(t => t.name) || [];\nconst tags = page['태그'] ||\n  page.properties?.['태그']?.multi_select?.map(t => t.name) || [];\n\nconst relatedTechText = Array.isArray(relatedTech)\n  ? relatedTech.join(', ') : String(relatedTech);\nconst tagsText = Array.isArray(tags)\n  ? tags.join(', ') : String(tags);\n\n// ── 2. 카테고리별 전문가 역할 ──\nconst expertRole = {\n  '모니터링': '시니어 SRE/DevOps 엔지니어',\n  'DevOps': '시니어 DevOps 엔지니어',\n  'Backend': '시니어 백엔드 엔지니어',\n  'Infra': '시니어 인프라/클라우드 엔지니어',\n  'Python': '시니어 Python 개발자',\n  'CI/CD': '시니어 DevOps 엔지니어',\n  'DB': '시니어 DBA/백엔드 엔지니어',\n  'Network': '시니어 네트워크 엔지니어',\n  'Frontend': '시니어 프론트엔드 엔지니어',\n  'Security': '시니어 보안 엔지니어',\n  'Cloud': '시니어 클라우드 아키텍트',\n  'Kubernetes': '시니어 플랫폼 엔지니어',\n  'Docker': '시니어 DevOps 엔지니어',\n  'Linux': '시니어 시스템 엔지니어',\n}[category] || '시니어 소프트웨어 엔지니어';\n\n// ── 3. 난이도별 글 깊이 ──\nlet depthStyle = '';\nif (difficulty === '입문') {\n  depthStyle = `\n- 초보자도 이해할 수 있도록 쉬운 비유와 예시 포함\n- 전문 용어에는 간단한 설명 병기\n- \"~란?\" 형태의 기본 개념 설명 포함\n- 코드 예시는 최대한 단순하게`;\n} else if (difficulty === '중급') {\n  depthStyle = `\n- 기본 개념은 간단히, 동작 원리에 집중\n- \"왜 이렇게 동작하는가\"를 설명\n- 실무에서 자주 쓰는 패턴 위주 코드 예시\n- 주의사항, 흔한 실수 포함`;\n} else if (difficulty === '심화') {\n  depthStyle = `\n- 아키텍처 레벨 설명 포함\n- 트레이드오프, 대안 기술 비교\n- 성능, 스케일링 관점 언급\n- 프로덕션 레벨 코드 예시\n- 엣지 케이스, 디버깅 팁 포함`;\n}\n\n// ── 4. 시리즈 정보 ──\nlet seriesNote = '';\nif (series) {\n  seriesNote = `\n[시리즈 정보]\n이 글은 \"${series}\" 시리즈의 ${seriesOrder}편입니다.\n- 글 도입부에 시리즈 안내 문구 포함\n  예: \"이 글은 [${series}] 시리즈의 ${seriesOrder}번째 글입니다.\"\n- 이전 편 내용을 간단히 언급하며 자연스럽게 연결\n- 마지막에 다음 편 예고 포함`;\n}\n\n// ── 5. 최종 프롬프트 ──\nconst finalPrompt = `당신은 ${expertRole}이자 기술 블로그 에디터입니다.\n\n개발자가 공부하면서 작성한 초안을 Tistory 발행용 기술 블로그 글로 다듬어주세요.\n\n[글 정보]\n- 제목: ${title}\n- 카테고리: ${category}\n- 난이도: ${difficulty}\n- 관련 기술: ${relatedTechText}\n${series ? `- 시리즈: ${series} (${seriesOrder}편)` : ''}\n${references ? `- 참고 자료: ${references}` : ''}\n\n[작성자의 수정된 초안]\n\"\"\"\n${draft}\n\"\"\"\n\n[이전 AI 피드백 - 참고용]\n\"\"\"\n${aiFeedback}\n\"\"\"\n\n[AI가 던졌던 심화 질문 - 참고용]\n\"\"\"\n${aiQuestions}\n\"\"\"\n\n═══════════════════════════════════════\n다듬기 규칙\n═══════════════════════════════════════\n\n## 🎯 톤 & 스타일\n- 작성자가 직접 공부하고 이해한 느낌 유지\n- AI가 쓴 느낌 절대 ❌\n- \"내가 이해한 바로는~\", \"처음에 헷갈렸는데~\", \"이 부분은 삽질을 좀 했는데~\" \n  같은 학습 과정 표현 유지\n- 후배한테 설명해주는 선배 톤 ✅\n- 딱딱한 교과서 톤 ❌\n- 기술 용어는 정확하게, 설명은 이해하기 쉽게\n\n## 📐 글 구조\n1. **제목**: [${category}] ${title} 형태\n2. **도입** (2~3문단)\n   - 이 기술이 왜 필요한지\n   - 어떤 문제를 해결하는지\n   - 내가 이걸 공부하게 된 계기\n3. **본문** (H2, H3로 구조화)\n   - 핵심 개념 설명\n   - 동작 원리\n   - 코드 예시\n   - 실무 활용\n4. **정리하며** \n   - 핵심 3줄 요약\n   - 내가 이해한 것 / 아직 더 공부할 것\n   - 다음에 공부할 내용 예고\n5. **태그**\n\n${seriesNote}\n\n## 📝 글 깊이 (난이도: ${difficulty})\n${depthStyle}\n\n## 💻 코드 블록 규칙\n- 언어 반드시 명시\n- 주석으로 핵심 설명 추가\n- 복붙해서 바로 실행 가능한 수준\n- Before/After 비교가 효과적이면 사용\n- 설정 파일(yaml, toml 등)도 포함\n\n## 🔍 SEO 규칙\n- 메인 키워드를 첫 문단에 포함\n- H2 소제목에 키워드 자연스럽게 포함\n- 글 길이: 최소 2500자 이상, 3500자 내외\n\n## 📋 출력 형식\n- **HTML 형식**으로 작성 (Tistory API 발행용)\n- 사용 태그: <h2>, <h3>, <p>, <pre><code class=\"language-xxx\">, <ul>, <li>, <ol>, <strong>, <em>, <blockquote>, <hr>\n- 코드 블록: <pre><code class=\"language-yaml\">내용</code></pre>\n- 이미지 태그 넣지 말 것\n- <br> 태그로 줄바꿈 가독성 확보\n\n## 🏷️ 태그\n글 마지막에 포함:\n기존 태그: ${tagsText}\n+ 관련 검색 키워드 5개 추가하여 총 10개\n형식: <p>#태그1 #태그2 #태그3 ...</p>`;\n\n// ── 6. 결과 반환 ──\nreturn [{\n  json: {\n    pageId,\n    title,\n    category,\n    difficulty,\n    draft,\n    aiFeedback,\n    aiQuestions,\n    series,\n    seriesOrder,\n    references,\n    relatedTechText,\n    tags,\n    tagsText,\n    tistoryCategoryId,\n    expertRole,\n    finalPrompt\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -656,
+        144
+      ],
+      "id": "5c3a2400-b189-4393-bf27-9e793d4b8253",
+      "name": "데이터 정리 + 발행 프롬프트 생성"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{ $json.finalPrompt }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 8000,
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -448,
+        144
+      ],
+      "id": "907b1b4b-c185-47df-a98f-cb6d796cb227",
+      "name": "AI 글 다듬기",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════\n// AI 글 다듬기 응답에서 HTML 추출\n// ══════════════════════════════════════════\n\nconst aiResponse = $input.first().json;\nconst prevData = $('데이터 정리 + 발행 프롬프트 생성').first().json;\n\n// AI 응답 텍스트 추출 (여러 경로 시도)\nlet aiContent = '';\n\ntry {\n  if (aiResponse.output?.[0]?.content?.[0]?.text) {\n    aiContent = aiResponse.output[0].content[0].text;\n  } else if (typeof aiResponse.output === 'string') {\n    aiContent = aiResponse.output;\n  } else if (aiResponse.message?.content) {\n    aiContent = aiResponse.message.content;\n  } else if (aiResponse.choices?.[0]?.message?.content) {\n    aiContent = aiResponse.choices[0].message.content;\n  } else if (typeof aiResponse.text === 'string') {\n    aiContent = aiResponse.text;\n  } else {\n    aiContent = JSON.stringify(aiResponse);\n  }\n} catch (e) {\n  aiContent = JSON.stringify(aiResponse);\n}\n\n// ```html ``` 감싸기 제거\nif (aiContent.startsWith('```html')) {\n  aiContent = aiContent.replace(/^```html\\n?/, '').replace(/\\n?```$/, '');\n}\nif (aiContent.startsWith('```')) {\n  aiContent = aiContent.replace(/^```\\n?/, '').replace(/\\n?```$/, '');\n}\n\n// 앞뒤 공백 제거\naiContent = aiContent.trim();\n\nreturn [{\n  json: {\n    pageId: prevData.pageId,\n    title: prevData.title,\n    category: prevData.category,\n    difficulty: prevData.difficulty,\n    tags: prevData.tags,\n    tagsText: prevData.tagsText,\n    tistoryCategoryId: prevData.tistoryCategoryId,\n    series: prevData.series,\n    seriesOrder: prevData.seriesOrder,\n    finalContent: aiContent,\n    contentLength: aiContent.length\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        144
+      ],
+      "id": "f15e5618-8d11-4789-8161-080bd68974f8",
+      "name": "AI 응답 추출"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $json.pageId }}",
+          "mode": "id"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "상태|status",
+              "statusValue": "발행대기"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        144
+      ],
+      "id": "9b7ba72d-a0b5-4a98-980c-e8f0691d826c",
+      "name": "Update a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "YOUR_NOTION_CREDENTIAL_ID",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════\n// HTML → Notion 예쁜 블록으로 변환\n// ══════════════════════════════════════════\n\nconst prevData = $('AI 응답 추출').first().json;\nconst finalContent = prevData.finalContent;\nconst pageId = prevData.pageId;\n\nconst children = [];\n\n// 구분선\nchildren.push({\n  object: \"block\",\n  type: \"divider\",\n  divider: {}\n});\n\n// HTML을 줄 단위로 파싱\nconst lines = finalContent.split('\\n');\nlet codeBuffer = '';\nlet codeLanguage = '';\nlet inCode = false;\n\nfor (const line of lines) {\n  const trimmed = line.trim();\n  if (!trimmed) continue;\n\n  // 코드 블록 시작 감지\n  if (trimmed.match(/^<pre><code/) && !trimmed.match(/<\\/code><\\/pre>/)) {\n    inCode = true;\n    const langMatch = trimmed.match(/class=\"language-(\\w+)\"/);\n    codeLanguage = langMatch ? langMatch[1] : 'plain text';\n    codeBuffer = trimmed\n      .replace(/<pre><code[^>]*>/, '')\n      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');\n    continue;\n  }\n\n  // 코드 블록 중간\n  if (inCode && !trimmed.match(/<\\/code><\\/pre>/)) {\n    codeBuffer += '\\n' + trimmed\n      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');\n    continue;\n  }\n\n  // 코드 블록 끝\n  if (inCode && trimmed.match(/<\\/code><\\/pre>/)) {\n    codeBuffer += '\\n' + trimmed\n      .replace(/<\\/code><\\/pre>/, '')\n      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');\n    inCode = false;\n\n    if (codeBuffer.trim().length <= 2000) {\n      children.push({\n        object: \"block\",\n        type: \"code\",\n        code: {\n          rich_text: [{ type: \"text\", text: { content: codeBuffer.trim() } }],\n          language: codeLanguage\n        }\n      });\n    }\n    codeBuffer = '';\n    continue;\n  }\n\n  // 한 줄짜리 코드 블록\n  if (trimmed.match(/^<pre><code/) && trimmed.match(/<\\/code><\\/pre>/)) {\n    const langMatch = trimmed.match(/class=\"language-(\\w+)\"/);\n    const lang = langMatch ? langMatch[1] : 'plain text';\n    const code = trimmed\n      .replace(/<pre><code[^>]*>/, '')\n      .replace(/<\\/code><\\/pre>/, '')\n      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');\n\n    if (code.trim().length <= 2000) {\n      children.push({\n        object: \"block\",\n        type: \"code\",\n        code: {\n          rich_text: [{ type: \"text\", text: { content: code.trim() } }],\n          language: lang\n        }\n      });\n    }\n    continue;\n  }\n\n  // <h2>\n  if (trimmed.match(/^<h2>(.*?)<\\/h2>$/)) {\n    const text = trimmed.replace(/<\\/?h2>/g, '');\n    children.push({\n      object: \"block\",\n      type: \"heading_2\",\n      heading_2: {\n        rich_text: [{ type: \"text\", text: { content: text } }]\n      }\n    });\n    continue;\n  }\n\n  // <h3>\n  if (trimmed.match(/^<h3>(.*?)<\\/h3>$/)) {\n    const text = trimmed.replace(/<\\/?h3>/g, '');\n    children.push({\n      object: \"block\",\n      type: \"heading_3\",\n      heading_3: {\n        rich_text: [{ type: \"text\", text: { content: text } }]\n      }\n    });\n    continue;\n  }\n\n  // <li>\n  if (trimmed.match(/^<li>(.*?)<\\/li>$/)) {\n    const text = trimmed\n      .replace(/<\\/?li>/g, '')\n      .replace(/<\\/?strong>/g, '')\n      .replace(/<\\/?em>/g, '')\n      .replace(/<\\/?code>/g, '');\n    children.push({\n      object: \"block\",\n      type: \"bulleted_list_item\",\n      bulleted_list_item: {\n        rich_text: [{ type: \"text\", text: { content: text } }]\n      }\n    });\n    continue;\n  }\n\n  // <blockquote>\n  if (trimmed.match(/^<blockquote>(.*?)<\\/blockquote>$/)) {\n    const text = trimmed\n      .replace(/<\\/?blockquote>/g, '')\n      .replace(/<\\/?p>/g, '');\n    children.push({\n      object: \"block\",\n      type: \"quote\",\n      quote: {\n        rich_text: [{ type: \"text\", text: { content: text } }]\n      }\n    });\n    continue;\n  }\n\n  // <hr>\n  if (trimmed.match(/^<hr\\s*\\/?>$/)) {\n    children.push({\n      object: \"block\",\n      type: \"divider\",\n      divider: {}\n    });\n    continue;\n  }\n\n  // <ol> 안의 <li> (번호 리스트)\n  if (trimmed.match(/^<ol>/)) continue;\n  if (trimmed.match(/^<\\/ol>/)) continue;\n\n  // <ul>, </ul> 무시\n  if (trimmed.match(/^<\\/?(ul|ol)>/)) continue;\n\n  // <p>\n  if (trimmed.match(/^<p>(.*?)<\\/p>$/)) {\n    let text = trimmed.replace(/<\\/?p>/g, '');\n    text = text.replace(/<\\/?strong>/g, '');\n    text = text.replace(/<\\/?em>/g, '');\n    text = text.replace(/<\\/?code>/g, '');\n    text = text.replace(/<br\\s*\\/?>/g, '\\n');\n\n    if (text.trim() && text.trim().length <= 2000) {\n      children.push({\n        object: \"block\",\n        type: \"paragraph\",\n        paragraph: {\n          rich_text: [{ type: \"text\", text: { content: text.trim() } }]\n        }\n      });\n    }\n    continue;\n  }\n\n  // 기타 텍스트\n  const text = trimmed.replace(/<[^>]+>/g, '').trim();\n  if (text && text.length <= 2000) {\n    children.push({\n      object: \"block\",\n      type: \"paragraph\",\n      paragraph: {\n        rich_text: [{ type: \"text\", text: { content: text } }]\n      }\n    });\n  }\n}\n\n// Notion 한 번에 최대 100 블록\nconst limitedChildren = children.slice(0, 100);\n\nreturn [{\n  json: {\n    pageId,\n    title: prevData.title,\n    category: prevData.category,\n    tistoryCategoryId: prevData.tistoryCategoryId,\n    tags: prevData.tags,\n    tagsText: prevData.tagsText,\n    series: prevData.series,\n    seriesOrder: prevData.seriesOrder,\n    finalContent,\n    contentLength: finalContent.length,\n    blocksCount: limitedChildren.length,\n    notionBody: { children: limitedChildren }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        144
+      ],
+      "id": "020becc3-2816-468c-82ce-b789cd63618b",
+      "name": "Notion 본문에 최종본 추가"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.notion.com/v1/blocks/{{ $json.pageId }}/children",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer  YOUR_NOTION_API_KEY"
+            },
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.notionBody) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        512,
+        144
+      ],
+      "id": "4b68f3dd-8fa4-4189-9697-5c00753b44ca",
+      "name": "Notion 블록 전송"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "={{ $json.prompt }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 8000,
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1280,
+        816
+      ],
+      "id": "ce176f6e-c18e-4483-aa94-67d8d646b2ca",
+      "name": "AI 블로그 글 생성",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4701f73b-851f-4bd3-9834-b3af941786db",
+              "leftValue": "={{ $json.useWebSearch }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        352,
+        800
+      ],
+      "id": "2b9ad308-35de-4c4a-bc21-36116e8fe07f",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst instruction = `웹 검색 결과만 항목별로 간단히 정리해줘. 블로그 글 쓰지 말 것. 찾을 수 없는 정보는 아예 출력하지 말고 생략해줘. 대체 정보나 추측도 쓰지 말 것.\\n\\n`;\n// 카테고리별 검색 질문 분기\nlet searchQuery = '';\n\nif (data.category === '카페') {\n  searchQuery = `\"${data.brandFull}\" (${data.place} 위치) 카페를 웹 검색해서 정리해줘.\\n\\n1. 기본 정보 (주소, 영업시간, 주차, 찾아가는 법)\\n2. 메뉴 정보 (인기 메뉴, 시그니처 메뉴, 가격대)\\n3. 방문자 반응 (칭찬 포인트, 아쉬운 점, 분위기)\\n4. 추천 상황 (혼카/데이트/작업 등)\\n\\n검색 결과 없는 항목은 정보 없음으로 표시해줘.`;\n\n} else if (data.category === '맛집') {\n  searchQuery = `\"${data.brandFull}\" (${data.place} 위치) 맛집을 웹 검색해서 정리해줘.\\n\\n1. 기본 정보 (주소, 영업시간, 주차, 웨이팅 여부)\\n2. 메뉴 정보 (인기 메뉴, 가격대, 추천 메뉴)\\n3. 방문자 반응 (맛 평가, 서비스, 분위기)\\n4. 주의사항 (예약 필요 여부, 혼밥 가능 여부 등)\\n\\n검색 결과 없는 항목은 정보 없음으로 표시해줘.`;\n\n} else if (data.category === '호텔') {\n  searchQuery = `\"${data.brandFull}\" (${data.place} 위치) 호텔을 웹 검색해서 정리해줘.\\n\\n1. 기본 정보 (주소, 체크인/아웃 시간, 주차)\\n2. 객실 정보 (타입, 뷰, 어메니티)\\n3. 부대시설 (조식, 수영장, 라운지 등)\\n4. 방문자 반응 (칭찬 포인트, 아쉬운 점)\\n\\n검색 결과 없는 항목은 정보 없음으로 표시해줘.`;\n\n} else if (data.category === '화장품') {\n  searchQuery = `\"${data.brandFull}\" 제품을 웹 검색해서 정리해줘.\\n\\n1. 제품 기본 정보 (성분, 용량, 가격대)\\n2. 주요 특징 및 효능\\n3. 사용자 반응 (칭찬 포인트, 아쉬운 점)\\n4. 추천 피부 타입\\n\\n검색 결과 없는 항목은 정보 없음으로 표시해줘.`;\n\n} else {\n  searchQuery = `\"${data.brandFull}\" ${data.place ? `(${data.place} 위치)` : ''} 를 웹 검색해서 기본 정보, 특징, 방문자 반응을 정리해줘.\\n\\n검색 결과 없는 항목은 정보 없음으로 표시해줘.`;\n}\n\nconst body = {\n  model: \"gpt-4o\",\n  tools: [{\n    type: \"web_search_preview\",\n    search_context_size: \"low\",\n    user_location: {\n      type: \"approximate\",\n      country: \"KR\",\n      city: \"Seoul\",\n      timezone: \"Asia/Seoul\"\n    }\n  }],\n  tool_choice: \"auto\",\n  input: instruction + searchQuery  // 지시문 + 검색 쿼리 합치기\n};\n\nreturn [{\n  json: {\n    ...data,\n    requestBody: body\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        624
+      ],
+      "id": "67f8f499-f342-4781-86ec-450c71992825",
+      "name": "웹검색 요청 생성"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_OPENAI_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.requestBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        656,
+        624
+      ],
+      "id": "f7b19a38-c7e8-4976-9d62-50e082421870",
+      "name": "OpenAI 웹검색"
+    },
+    {
+      "parameters": {
+        "jsCode": "const searchResponse = $input.first().json;\nconst originalData = $('데이터 정리').first().json; // 노드 이름 맞게 수정!\n\n// 검색 결과 텍스트 추출\nconst searchResult = searchResponse.output\n  .filter(item => item.type === 'message')\n  .map(item => item.content\n    .filter(c => c.type === 'output_text')\n    .map(c => c.text)\n    .join('')\n  )\n  .join('');\n\n// 검색 결과 있는지 확인 (100자 이하면 못 찾은 것으로 판단)\nconst hasResult = searchResult && searchResult.trim().length > 100;\n\nconst enrichedPrompt = hasResult\n  ? `\n[사전 조사 결과 - 참고 자료]\n아래는 \"${originalData.brand}\" 관련 웹 검색 결과야.\n글 작성 시 참고하되 절대 그대로 복사하지 말 것.\n작성자 직접 경험을 최우선으로 하고 자연스럽게 녹여줘.\n검색 결과와 작성자 경험이 충돌하면 작성자 경험 우선.\n\n${searchResult}\n\n---\n[작성자 직접 경험 - 최우선]\n${originalData.prompt}\n`\n  : originalData.prompt;\n\nreturn [{\n  json: {\n    ...originalData,\n    prompt: enrichedPrompt\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        624
+      ],
+      "id": "c53ab1ce-b0eb-4082-8494-3e08ace7dad3",
+      "name": "검색결과 + 프롬프트 합치기 코드 노드"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Notion 페이지 감지": {
+      "main": [
+        [
+          {
+            "node": "상태 확인",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "발행대기 감지": {
+      "main": [
+        [
+          {
+            "node": "발행대기 확인",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "발행대기 확인": {
+      "main": [
+        [
+          {
+            "node": "본문 가져오기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "본문 가져오기": {
+      "main": [
+        [
+          {
+            "node": "HTML 변환",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML 변환": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "토큰 갱신1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "토큰 갱신",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "토큰 갱신": {
+      "main": [
+        [
+          {
+            "node": "카카오톡 알림",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "토큰 갱신1": {
+      "main": [
+        [
+          {
+            "node": "카카오톡 알림",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion 상태 변경": {
+      "main": [
+        [
+          {
+            "node": "내용 저장",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "상태 확인": {
+      "main": [
+        [
+          {
+            "node": "If (카테고리 분류)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "데이터 정리": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "이미지 업로드": {
+      "main": [
+        [
+          {
+            "node": "SEO 키워드 검색",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "블록 생성": {
+      "main": [
+        [
+          {
+            "node": "Notion 상태 변경",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEO 키워드 검색": {
+      "main": [
+        [
+          {
+            "node": "AI 블로그 글 생성",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "메뉴 DB 조회": {
+      "main": [
+        [
+          {
+            "node": "메뉴 데이터 파싱",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If (카테고리 분류)": {
+      "main": [
+        [
+          {
+            "node": "메뉴 DB 조회",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "메뉴 없음 처리",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "메뉴 데이터 파싱": {
+      "main": [
+        [
+          {
+            "node": "데이터 정리",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "메뉴 없음 처리": {
+      "main": [
+        [
+          {
+            "node": "데이터 정리",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "상태 확인: AI 리뷰 요청?": {
+      "main": [
+        [
+          {
+            "node": "데이터 정리 + 리뷰 프롬프트 생성",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "기술블로그 변경 감지": {
+      "main": [
+        [
+          {
+            "node": "상태 확인: AI 리뷰 요청?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "상태 확인: 최종검토 요청?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "데이터 정리 + 리뷰 프롬프트 생성": {
+      "main": [
+        [
+          {
+            "node": "AI 멘토 리뷰",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI 멘토 리뷰": {
+      "main": [
+        [
+          {
+            "node": "피드백 데이터 정리",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "피드백 데이터 정리": {
+      "main": [
+        [
+          {
+            "node": "Notion 피드백 저장",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "상태 확인: 최종검토 요청?": {
+      "main": [
+        [
+          {
+            "node": "데이터 정리 + 발행 프롬프트 생성",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "데이터 정리 + 발행 프롬프트 생성": {
+      "main": [
+        [
+          {
+            "node": "AI 글 다듬기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI 글 다듬기": {
+      "main": [
+        [
+          {
+            "node": "AI 응답 추출",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI 응답 추출": {
+      "main": [
+        [
+          {
+            "node": "Update a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a database page": {
+      "main": [
+        [
+          {
+            "node": "Notion 본문에 최종본 추가",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion 본문에 최종본 추가": {
+      "main": [
+        [
+          {
+            "node": "Notion 블록 전송",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI 블로그 글 생성": {
+      "main": [
+        [
+          {
+            "node": "블록 생성",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "웹검색 요청 생성",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "이미지 업로드",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "웹검색 요청 생성": {
+      "main": [
+        [
+          {
+            "node": "OpenAI 웹검색",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI 웹검색": {
+      "main": [
+        [
+          {
+            "node": "검색결과 + 프롬프트 합치기 코드 노드",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "검색결과 + 프롬프트 합치기 코드 노드": {
+      "main": [
+        [
+          {
+            "node": "이미지 업로드",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "YOUR_VERSION_ID",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_INSTANCE_ID"
+  },
+  "id": "YOUR_WORKFLOW_ID",
+  "tags": []
+}

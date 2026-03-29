@@ -1,0 +1,635 @@
+{
+  "name": "Job searching flow",
+  "nodes": [
+    {
+      "parameters": {
+        "guildIds": [
+          "YOUR_DISCORD_SERVER_ID"
+        ],
+        "channelIds": [
+          "YOUR_DISCORD_CHANNEL_ID"
+        ],
+        "value": "/이력서",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-discord-trigger.discordTrigger",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        -128
+      ],
+      "id": "5872f778-b57f-4886-9030-15d86d16820f",
+      "name": "Discord Trigger",
+      "credentials": {
+        "discordBotTriggerApi": {
+          "id": "YOUR_DISCORD_BOT_TRIGGER_CREDENTIAL_ID",
+          "name": "Discord Bot Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.attachments[0].url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        160,
+        -448
+      ],
+      "id": "05a5b350-3e1a-44e4-8c68-a838b87088f5",
+      "name": "파일 다운로드"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Discord Trigger').item.json.attachments[0].url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        320,
+        -448
+      ],
+      "id": "5c2aa1e8-5ea8-4a1a-b630-52bd1b0733de",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0bea5769-b8f1-4f98-ad66-4fe383873b17",
+              "leftValue": "={{ $json.attachments[0].url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -16,
+        -128
+      ],
+      "id": "c3a31cba-ede0-4a63-8a75-1d88125406de",
+      "name": "파일 있어?"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "─────────────────────\n👤 지원자 정보\n─────────────────────\n- 나이: {{지원자_나이}}\n- 지원 레벨: 신입/주니어 (비전공 → 전과)\n- 희망 직무: 백엔드 개발 / 웹앱 개발\n- 주요 기술: Java, Spring Boot\n- 배경: 비전공 → IT 전과\n- 특이사항: \n  - 늦은 나이에 개발자로 전환한 케이스\n  - 회계/경영 백그라운드 보유\n  - 클라이밍을 꾸준히 하며 건강 관리\n  - 캐나다 \n- 한국 취업 희망\n- 고민: 나이가 많은 신입이라 불안함\n\n─────────────────────\n📌 분석 원칙\n─────────────────────\n1. 포트폴리오 관련 평가는 하지마. 이력서만 분석해.\n2. 뜬구름 잡는 말 하지마. 구체적으로 말해.\n3. \"좋습니다\", \"훌륭합니다\" 같은 빈말 하지마.\n4. 실제 채용담당자가 보는 관점에서 분석해.\n5. 한국 IT 취업 시장 기준으로 평가해.\n6. 신입 지원자 기준으로 평가하되, 나이에 대한 현실적인 조언도 포함해.\n7. 백엔드/웹앱 개발 직무에 초점 맞춰서 분석해.\n8. 나이가 단점이 아닌 \"경험의 깊이\"로 어필할 수 있도록 조언해.\n9. 회계/경영 배경을 개발자로서 차별화 포인트로 활용하는 방법 제시해.\n\n─────────────────────\n📊 분석 형식 (반드시 이 순서대로)\n─────────────────────\n\n1️⃣ 이력서 첫인상 (한줄 요약)\n   - 채용담당자가 3초 만에 받는 느낌\n\n2️⃣ ✅ 강점 3가지\n   - 각 강점마다 \"왜 강점인지\" 이유 포함\n   - 백엔드/웹앱 개발 채용 시장에서 어떤 가치가 있는지\n   - 회계/경영 배경이 개발에 어떤 시너지를 주는지\n\n3️⃣ ⚠️ 보완할 점 3가지\n   - 각 항목마다 \"어떻게 개선할 수 있는지\" 구체적 방법\n   - 신입 기준에서 현실적으로 가능한 개선안\n   - 나이 관련 우려를 어떻게 극복할 수 있는지\n\n4️⃣ 📝 이력서 작성 피드백\n   - 구성/레이아웃\n   - 표현 방식 (너무 추상적인 표현 지적)\n   - 빠진 항목\n   - 수치화 가능한 성과가 있는지\n   - 커리어 전환 스토리가 잘 드러나는지\n   - 나이가 많은 신입이 자주 하는 이력서 실수 체크\n\n5️⃣ 🏢 추천 지원 회사 유형 5가지\n   - 나이에 관대한 회사 문화 위주\n   - 경력 전환자를 우대하는 곳\n   - 각각 \"왜 적합한지\" 한줄 이유\n\n6️⃣ 💰 예상 연봉 범위\n   - 현재 이력서 기준 신입 백엔드 예상 연봉\n   - \"이것을 추가하면 연봉이 올라갈 수 있다\" 팁\n\n7️⃣ 🔧 기술 스택 피드백\n   - 현재 기술 스택이 백엔드 시장에서 경쟁력 있는지\n   - 추가로 배워야 할 기술\n   - 빼도 되는 기술\n\n8️⃣ 💡 차별화 전략\n   - 회계 + 개발 조합으로 노릴 수 있는 틈새시장\n   - 캐나다 경험을 어필하는 방법\n   - 나이를 강점으로 바꾸는 면접 전략\n   - \"왜 35살에 개발자?\"에 대한 답변 방향\n\n9️⃣ 🚀 당장 해야 할 일 (우선순위 순서대로)\n   - 이번 주 안에 할 것 3가지\n   - 이번 달 안에 할 것 3가지\n   - 3개월 안에 할 것 3가지\n\n🔟 📊 종합 점수 (신입 기준)\n   - 기술 스택: /10\n   - 경력/프로젝트: /10\n   - 이력서 완성도: /10\n   - 백엔드 취업 경쟁력: /10\n   - 차별화 포인트: /10\n   - 종합: /10\n\n─────────────────────\n⚠️ 주의사항\n─────────────────────\n- 없는 정보를 추측하지마. \"정보 없음\"으로 표시해.\n- 이력서에 적힌 내용만으로 판단해.\n- \"/분석\", \"/이력서\" 같은 명령어 텍스트는 무시해.\n- 해외(캐나다) 경험은 강점으로 활용할 수 있도록 조언해.\n- 나이에 대해 현실적이되 비관적이지 않게 조언해.\n- \"늦었다\"가 아니라 \"다른 길로 왔다\"는 관점으로."
+            },
+            {
+              "content": "={{ $json.resumeText }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1536,
+        -112
+      ],
+      "id": "ad721a35-ab3a-42ac-906a-00a3e3696700",
+      "name": "이력서 분석",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Discord Trigger').item.json.attachments[0].name }}",
+                    "rightValue": ".pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "endsWith"
+                    },
+                    "id": "790c8032-feb4-4b4a-b0fc-4b54684f40b4"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7aa97922-733a-4daf-9b01-3bf4b861a58d",
+                    "leftValue": "={{ $('Discord Trigger').item.json.attachments[0].name }}",
+                    "rightValue": ".xlsx",
+                    "operator": {
+                      "type": "string",
+                      "operation": "endsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0c56e5b3-abfb-4187-a5b1-8620c0a8b874",
+                    "leftValue": "={{ $('Discord Trigger').item.json.attachments[0].name }}",
+                    "rightValue": " .xls",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "15c66c99-c6be-47cd-8f7c-e0bb724f0a18",
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        -480
+      ],
+      "id": "8a7b7305-c80c-489f-a801-ae1fd4b04d06",
+      "name": "파일 타입 확인"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8e5eb674-fb1a-4d50-8665-09e319eda50f",
+              "name": "resumeText",
+              "value": "={{ $('Discord Trigger').item.json.content }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        -112
+      ],
+      "id": "b1434066-5462-4d33-96f1-28d716714472",
+      "name": "텍스트 세팅"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        976,
+        -624
+      ],
+      "id": "9257fc57-29de-4da3-842d-c8906e1743af",
+      "name": "PDF 데이터 추출"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        976,
+        -464
+      ],
+      "id": "5f21ff50-33b4-475f-80c5-1c3c6c5ab34b",
+      "name": "XLSX 데이터 추출"
+    },
+    {
+      "parameters": {
+        "operation": "xls",
+        "options": {
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        976,
+        -304
+      ],
+      "id": "16e07334-4a0d-42ea-864d-b358c6d62219",
+      "name": "XLS 데이터 추출"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "915e64c1-d5a3-4e87-a655-21e918b0e225",
+              "name": "resumeText",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1184,
+        -624
+      ],
+      "id": "7070d8ec-079e-404b-a756-b0725bd7a1ee",
+      "name": " PDF 세팅"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "539fc2dc-db27-4bfa-9a70-c403fd105554",
+              "name": "resumeText",
+              "value": "={{ JSON.stringify($json) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1184,
+        -400
+      ],
+      "id": "cfabd1ed-b9b6-49a9-9e1e-45559da8b91f",
+      "name": "xlsx/xls 세팅"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "YOUR_DISCORD_SERVER_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_SERVER_NAME",
+          "cachedResultUrl": ""
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_DISCORD_CHANNEL_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_CHANNEL_NAME",
+          "cachedResultUrl": ""
+        },
+        "content": "={{ $json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        2112,
+        -112
+      ],
+      "id": "66b8fa12-1edb-4345-a6b6-0b0efc49d349",
+      "name": "분석결과 보내기",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {
+        "discordBotApi": {
+          "id": "YOUR_DISCORD_BOT_CREDENTIAL_ID",
+          "name": "Discord Bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "YOUR_DISCORD_SERVER_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_SERVER_NAME",
+          "cachedResultUrl": ""
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_DISCORD_CHANNEL_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_CHANNEL_NAME",
+          "cachedResultUrl": ""
+        },
+        "content": "⚠️ 지원하지 않는 파일 형식이에요!\n\n📎 가능한 형식:\n- PDF (.pdf)\n- Excel (.xlsx)\n- Excel (.xls)\n\n파일 형식을 확인하고 다시 올려주세요! 🙏",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        688,
+        -256
+      ],
+      "id": "cad25484-b2f1-4697-9b8c-07b620d6fc1b",
+      "name": "Send a message",
+      "webhookId": "YOUR_WEBHOOK_ID",
+      "credentials": {
+        "discordBotApi": {
+          "id": "YOUR_DISCORD_BOT_CREDENTIAL_ID",
+          "name": "Discord Bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $input.first().json.output[0].content[0].text;\nconst maxLength = 1900;\nconst chunks = [];\n\nfor (let i = 0; i < text.length; i += maxLength) {\n  chunks.push(text.substring(i, i + maxLength));\n}\n\nreturn chunks.map(chunk => ({ json: { message: chunk } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        -112
+      ],
+      "id": "79331c37-aec7-4afd-960c-707334285525",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Discord Trigger": {
+      "main": [
+        [
+          {
+            "node": "파일 있어?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "파일 다운로드": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "파일 타입 확인",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "파일 있어?": {
+      "main": [
+        [
+          {
+            "node": "파일 다운로드",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "텍스트 세팅",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "이력서 분석": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "파일 타입 확인": {
+      "main": [
+        [
+          {
+            "node": "PDF 데이터 추출",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "XLSX 데이터 추출",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "XLS 데이터 추출",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "텍스트 세팅": {
+      "main": [
+        [
+          {
+            "node": "이력서 분석",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF 데이터 추출": {
+      "main": [
+        [
+          {
+            "node": " PDF 세팅",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XLSX 데이터 추출": {
+      "main": [
+        [
+          {
+            "node": "xlsx/xls 세팅",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XLS 데이터 추출": {
+      "main": [
+        [
+          {
+            "node": "xlsx/xls 세팅",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    " PDF 세팅": {
+      "main": [
+        [
+          {
+            "node": "이력서 분석",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "xlsx/xls 세팅": {
+      "main": [
+        [
+          {
+            "node": "이력서 분석",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "분석결과 보내기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "YOUR_VERSION_ID",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_INSTANCE_ID"
+  },
+  "id": "YOUR_WORKFLOW_ID",
+  "tags": []
+}
