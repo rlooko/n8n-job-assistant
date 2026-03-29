@@ -35,6 +35,22 @@ Notion DB에 정보 입력 (카테고리/브랜드/사진/메모 등)
 ↓
 🧑 직접 Notion에서 확인 → 네이버 블로그에 수동 발행
 
+### 📸 실행 화면
+
+#### 워크플로우 전체 구조
+![일상 블로그 워크플로우](screenshots/blog-daily/blog-workflow-full.jpg)
+
+#### Notion DB
+![일상 블로그 DB](screenshots/blog-daily/notion-db-daily.jpg)
+
+#### 메뉴 DB (맛집/카페용)
+![메뉴 DB](screenshots/blog-daily/notion-db-menu.jpg)
+
+#### AI가 생성한 글 (Notion에 저장된 결과)
+![생성 결과](screenshots/blog-daily/notion-result-daily.jpg)
+
+#### 카카오톡 완료 알림
+![카카오톡 알림](screenshots/blog-daily/kakao-notification.jpg)
 
 **주요 기능:**
 
@@ -79,6 +95,20 @@ Notion에 공부한 내용 초안 작성
   ↓
   직접 Notion에서 최종 확인 → Tistory에 수동 발행
 
+### 📸 실행 화면
+
+#### 워크플로우 전체 구조
+![기술 블로그 워크플로우](screenshots/blog-tech/tech-workflow-full.jpg)
+
+#### Notion DB
+![기술 블로그 DB](screenshots/blog-tech/notion-db-tech.jpg)
+
+#### AI 멘토 리뷰 결과
+![AI 리뷰](screenshots/blog-tech/notion-ai-review.jpg)
+
+#### AI 심화 질문
+![심화 질문](screenshots/blog-tech/notion-ai-questions.jpg)
+
 
 **AI 멘토 리뷰 특징:**
 
@@ -121,6 +151,21 @@ Discord에서 /이력서 + 파일 업로드 (PDF/Excel/텍스트)
 10. 종합 점수
 
 **지원 파일 형식:** PDF (.pdf) / Excel (.xlsx, .xls) / 텍스트 직접 입력
+
+### 📸 실행 화면
+
+#### 워크플로우 전체 구조
+![이력서 분석 워크플로우](screenshots/discord-bot/discord-workflow-full.jpg)
+
+#### Discord 입력 화면
+![입력 화면](screenshots/discord-bot/discord-input.jpg)
+
+#### 분석 결과
+![분석 결과 1](screenshots/discord-bot/discord-result-1.jpg)
+![분석 결과 2](screenshots/discord-bot/discord-result-2.jpg)
+![분석 결과 3](screenshots/discord-bot/discord-result-3.jpg)
+![분석 결과 4](screenshots/discord-bot/discord-result-4.jpg)
+![분석 결과 5](screenshots/discord-bot/discord-result-5.jpg)
 
 ---
 
